@@ -1,6 +1,6 @@
 "use client";
 
-import Image, { StaticImageData } from "next/image";
+import Image, { StaticImageData } from "@/components/common/AppImage";
 import React from "react";
 import { FaStar, FaMapMarkerAlt } from "react-icons/fa";
 

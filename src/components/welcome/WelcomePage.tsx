@@ -1,23 +1,22 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import { motion } from "framer-motion";
 import { FaSearch } from "react-icons/fa";
-import Link from "next/link";
+import { Link, useNavigate } from "@tanstack/react-router";
 import Banner1 from "../../../public/asset/images/Dadra.jpg";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function WelcomePage() {
   const { theme } = useTheme();
-  const router = useRouter();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+      navigate({ to: "/search", search: { q: searchQuery } });
     }
   };
 
@@ -115,7 +114,7 @@ export default function WelcomePage() {
           </p>
 
           <button className="mt-6 bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3 rounded-full text-white font-semibold shadow-lg hover:scale-105 transition">
-            <Link href="/contact">BOOK NOW</Link>
+            <Link to="/contact">BOOK NOW</Link>
           </button>
         </motion.div>
 

@@ -1,4 +1,4 @@
-import { StaticImageData } from "next/image";
+import { StaticImageData } from "@/components/common/AppImage";
 import baliImage from "../../public/asset/images/Bali Adveture.jpg";
 
 export type ItineraryDay = {

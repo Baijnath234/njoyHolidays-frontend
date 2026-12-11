@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import { motion } from "framer-motion";
 import CountUp from "react-countup";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 import Maldives from "../../../public/asset/images/Maldives.jpg";
 import Dubai3 from "../../../public/asset/images/Dubai3.jpg";

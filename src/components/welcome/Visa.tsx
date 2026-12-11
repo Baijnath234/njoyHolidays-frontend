@@ -8,7 +8,7 @@ import {
   FaSyncAlt,
   FaUserGraduate,
 } from "react-icons/fa";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 import ContactForm from "@/components/common/ContactForm";
 
 const visaServices = [
@@ -64,11 +64,6 @@ const Visa = () => {
 
   const textMuted =
     theme === "light" ? "text-gray-600" : "text-gray-400";
-
-  const inputStyle =
-    theme === "light"
-      ? "bg-white border border-gray-300 placeholder-gray-500 text-black"
-      : "bg-white/5 border border-white/10 placeholder-gray-400 text-white";
 
   return (
     <section className={`relative py-28 overflow-hidden ${sectionBg}`}>

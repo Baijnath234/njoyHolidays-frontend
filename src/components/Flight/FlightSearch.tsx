@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFetch } from "@/hooks/useApi";
-import { API_ENDPOINTS } from "@/config/api";
+import { API_CONFIG, API_ENDPOINTS } from "@/config/api";
 
 interface Itinerary {
   legs: {
@@ -61,11 +61,11 @@ export default function FlightSearch() {
         "GET",
         undefined,
         {
-          baseUrl: "https://sky-scrapper.p.rapidapi.com",
+          baseUrl: API_CONFIG.FLIGHT_API_URL,
           skipAuth: true,
           headers: {
-            "X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPIDAPI_KEY || "YOUR_RAPIDAPI_KEY",
-            "X-RapidAPI-Host": "sky-scrapper.p.rapidapi.com",
+            "X-RapidAPI-Key": API_CONFIG.RAPIDAPI_KEY,
+            "X-RapidAPI-Host": API_CONFIG.RAPIDAPI_HOST,
           },
         }
       );

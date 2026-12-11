@@ -2,7 +2,7 @@
 
 import { FaPlaneDeparture, FaClock, FaHeadset } from "react-icons/fa";
 import { motion } from "framer-motion";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const services = [
   {

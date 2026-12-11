@@ -3,7 +3,7 @@
 import { FaInstagram, FaTwitter, FaWhatsapp } from "react-icons/fa";
 import { FaFacebookF } from "react-icons/fa6";
 import { motion } from "framer-motion";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 export default function ContactCTA() {
   const { theme } = useTheme();

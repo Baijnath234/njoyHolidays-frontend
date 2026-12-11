@@ -3,9 +3,9 @@ import { Navigation, Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import PackageCard from "./common/packageCards";
-import {PackageData} from '../app/(user)/data/data'
+import { PackageData } from "@/data/data";
 
 const packagesData = [
   {
@@ -92,8 +92,8 @@ export default function PackagesSection() {
                   <Image
                     src={pkg.image}
                     alt={pkg.title}
-                    layout="fill"
-                    objectFit="cover"
+                    fill
+                    className="object-cover"
                     loading="lazy"
                   />
                 </div>

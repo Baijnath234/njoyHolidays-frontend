@@ -2,7 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import { motion } from "framer-motion";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
+import { API_CONFIG } from "@/config/api";
 
 interface ContactFormProps {
   title?: string;
@@ -25,9 +26,7 @@ const ContactForm = ({
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const formEndpoint =
-    process.env.NEXT_PUBLIC_FORM_ENDPOINT || "https://formspree.io/f/your-form-id";
-  const hasValidEndpoint = !formEndpoint.includes("your-form-id");
+  const formEndpoint = API_CONFIG.FORM_ENDPOINT;
   const inputStyle =
     theme === "light"
       ? "w-full p-3 rounded-lg bg-white border border-gray-200 text-black"

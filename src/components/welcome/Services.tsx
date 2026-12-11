@@ -9,8 +9,8 @@ import { RiVisaLine } from "react-icons/ri";
 import { FcAbout } from "react-icons/fc";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
-import { useTheme } from "@/app/context/ThemeContext";
+import { Link } from "@tanstack/react-router";
+import { useTheme } from "@/context/ThemeContext";
 
 const services = [
   {
@@ -118,7 +118,7 @@ export default function Services() {
               className="transition-transform duration-200 hover:-translate-y-2 hover:scale-[1.02]"
             >
               <Link
-                href={service.link}
+                to={service.link as any}
                 className={`block ${cardStyle} backdrop-blur-xl border p-10 rounded-2xl shadow-xl`}
               >
                 <div className="w-14 h-14 mb-6 flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black">

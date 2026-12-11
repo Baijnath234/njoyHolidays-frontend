@@ -1,18 +1,27 @@
 /**
  * API Configuration
  * Centralized API URLs and headers
- * Update these URLs when your backend changes
+ * Update these URLs via .env (VITE_*) when your backend changes
  */
 
 export const API_CONFIG = {
   // Base URLs for different services
-  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || "http://192.168.1.7:8081",
-  PACKAGES_API_URL: process.env.NEXT_PUBLIC_PACKAGES_API_URL || "http://192.168.1.3:8082",
-  FLIGHT_API_URL: process.env.NEXT_PUBLIC_FLIGHT_API_URL || "https://sky-scrapper.p.rapidapi.com",
-  
-  // API Keys (should be moved to env vars in production)
-  RAPIDAPI_KEY: process.env.NEXT_PUBLIC_RAPIDAPI_KEY || "YOUR_RAPIDAPI_KEY",
-  RAPIDAPI_HOST: process.env.NEXT_PUBLIC_RAPIDAPI_HOST || "sky-scrapper.p.rapidapi.com",
+  BASE_URL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8081",
+  PACKAGES_API_URL:
+    import.meta.env.VITE_PACKAGES_API_URL ||
+    import.meta.env.VITE_API_BASE_URL ||
+    "http://localhost:8081",
+  FLIGHT_API_URL:
+    import.meta.env.VITE_FLIGHT_API_URL || "https://sky-scrapper.p.rapidapi.com",
+
+  // API Keys (configured via environment variables)
+  RAPIDAPI_KEY: import.meta.env.VITE_RAPIDAPI_KEY || "YOUR_RAPIDAPI_KEY",
+  RAPIDAPI_HOST:
+    import.meta.env.VITE_RAPIDAPI_HOST || "sky-scrapper.p.rapidapi.com",
+
+  // Form submission endpoint
+  FORM_ENDPOINT:
+    import.meta.env.VITE_FORM_ENDPOINT || "https://formspree.io/f/your-form-id",
 };
 
 export const API_ENDPOINTS = {
@@ -24,12 +33,12 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: "/api/auth/reset-password",
     REGISTER: "/api/auth/register",
   },
-  
+
   // Flight endpoints
   FLIGHTS: {
     SEARCH: "/api/v2/flights/searchFlightsComplete",
   },
-  
+
   // Booking endpoints
   BOOKINGS: {
     CREATE: "/api/bookings",
@@ -38,7 +47,7 @@ export const API_ENDPOINTS = {
     UPDATE: "/api/bookings/:id",
     DELETE: "/api/bookings/:id",
   },
-  
+
   // Trips endpoints
   TRIPS: {
     GET_ALL: "/api/trips",
@@ -47,14 +56,14 @@ export const API_ENDPOINTS = {
     UPDATE: "/api/trips/:id",
     DELETE: "/api/trips/:id",
   },
-  
+
   // Packages/Tours endpoints (from packages API)
   PACKAGES: {
     GET_ALL: "/api/packages/getAllTourPackage",
     GET_ONE: "/api/packages/:id",
     CREATE: "/api/packages/tourPackage",
   },
-  
+
   // Users endpoints
   USERS: {
     GET_ALL: "/api/users",
@@ -64,6 +73,9 @@ export const API_ENDPOINTS = {
   },
 };
 
-export const getFullUrl = (endpoint: string, baseUrl: string = API_CONFIG.BASE_URL): string => {
+export const getFullUrl = (
+  endpoint: string,
+  baseUrl: string = API_CONFIG.BASE_URL,
+): string => {
   return `${baseUrl}${endpoint}`;
 };

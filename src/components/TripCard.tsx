@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import Image, { StaticImageData } from "@/components/common/AppImage";
+import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
-import { StaticImageData } from "next/image";
 
 interface Trip {
   image: string | StaticImageData;
@@ -21,7 +20,11 @@ interface Trip {
 
 export default function TripCard({ trip }: { trip: Trip }) {
   return (
-    <Link href={`/product/${trip.slug}`} className="group w-[340px] bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-2xl transition-all duration-300 block">
+    <Link
+      to="/product/$slug"
+      params={{ slug: trip.slug }}
+      className="group w-[340px] bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-2xl transition-all duration-300 block"
+    >
 
       {/* Image Section */}
       <div className="relative h-56 overflow-hidden">

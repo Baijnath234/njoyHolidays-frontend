@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useBooking } from "@/hooks/useBooking";
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import { Trash2, Plus, Minus } from "lucide-react";
 
 export function BookingCart() {

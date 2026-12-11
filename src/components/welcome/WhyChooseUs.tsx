@@ -3,7 +3,7 @@
 import { FaMoneyBillWave, FaHeadset, FaGlobe, FaUsers } from "react-icons/fa";
 import { motion } from "framer-motion";
 import CountUp from "react-countup";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const features = [
   {

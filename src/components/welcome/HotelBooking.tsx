@@ -7,7 +7,7 @@ import HotelCard from "../common/HotelCard";
 import RoyalOrchid from "../../../public/asset/images/RoyalOrchid.jpg";
 import Atlantis from "../../../public/asset/images/Atlantis (1).jpg";
 import HanoiPearl from "../../../public/asset/images/Atlantis (2).jpg";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const featuredHotels = [
   {

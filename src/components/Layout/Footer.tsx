@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import {
   FaArrowUp,
   FaFacebookF,
@@ -35,7 +35,7 @@ export default function Footer() {
           <div>
             <div className="w-32 h-20 relative mb-4">
               <Image
-                src={Images.src}
+                src={Images}
                 alt="logo"
                 fill
                 loading="lazy"

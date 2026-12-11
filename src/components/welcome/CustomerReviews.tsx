@@ -2,7 +2,7 @@
 
 import Slider from "react-slick";
 import { motion } from "framer-motion";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const reviews = [
   {

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import AndhraPradesh from "../../../public/asset/images/AndhraPradesh.jpg";
@@ -36,7 +36,7 @@ import Ladakh from "../../../public/asset/images/Ladakh.jpg";
 import Lakshadweep from "../../../public/asset/images/Lakshadweep.jpg";
 import Puducherry from "../../../public/asset/images/Puducherry.jpg";
 import WestBengal from "../../../public/asset/images/WestBengal.jpg";
-import type { StaticImageData } from "next/image";
+import type { StaticImageData } from "@/components/common/AppImage";
 
 type Destination = {
   Title: string;

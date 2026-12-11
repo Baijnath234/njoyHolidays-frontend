@@ -1,9 +1,9 @@
 "use client";
 
 import { Trip } from "@/data/trips";
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import { useBooking } from "@/hooks/useBooking";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 
 export default function ProductDetails({ trip }: Props) {
   const { addBooking } = useBooking();
-  const router = useRouter();
+  const navigate = useNavigate();
   const [added, setAdded] = useState(false);
 
   const handleAddToBooking = () => {
@@ -32,7 +32,7 @@ export default function ProductDetails({ trip }: Props) {
   };
 
   const handleProceedToBooking = () => {
-    router.push("/booking");
+    navigate({ to: "/booking" });
   };
 
   return (

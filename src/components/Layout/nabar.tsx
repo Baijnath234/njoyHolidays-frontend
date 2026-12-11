@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/common/AppImage";
 import { useEffect, useState } from "react";
 import Images from "../../../public/asset/images/NjoyHolidays_logo.png";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { FaUserCircle } from "react-icons/fa";
 import { FiSettings } from "react-icons/fi";
-import { useTheme } from "@/app/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -76,10 +76,10 @@ export default function NavBar() {
       ${navBg}`}
     >
       {/* Logo */}
-      <Link href="/" className="flex items-center">
+      <Link to="/" className="flex items-center">
         <div className="relative w-[140px] h-[50px]">
           <Image
-            src={Images.src}
+            src={Images}
             alt="NjoyHolidayz Logo"
             fill
             className="object-contain"
@@ -92,7 +92,7 @@ export default function NavBar() {
         {navLinks.map((link) => (
           <Link
             key={link.label}
-            href={link.href}
+            to={link.href as any}
             className="relative font-medium group"
           >
             {link.label}
@@ -105,7 +105,7 @@ export default function NavBar() {
       <div className="hidden md:flex items-center gap-4 relative">
         {/* Not Signed Up */}
         {!isSignedUp && (
-          <Link href="/signUp">
+          <Link to="/signUp">
             <button
               className={`px-4 py-2 rounded-full transition ${
                 theme === "light"
@@ -120,7 +120,7 @@ export default function NavBar() {
 
         {/* Signed but Not Logged In */}
         {isSignedUp && !isLoggedIn && (
-          <Link href="/login">
+          <Link to="/signUp">
             <button className="px-4 py-2 rounded-full border border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white transition">
               Login
             </button>
@@ -136,13 +136,13 @@ export default function NavBar() {
 
             {showProfileModal && (
               <div className="profile-modal-container absolute right-0 mt-3 w-48 bg-white dark:bg-[#1a2238] rounded-xl shadow-lg p-3 space-y-2 text-sm z-50">
-                <Link href="/profile" className="block hover:underline">
+                <Link to={"/profile" as any} className="block hover:underline">
                   👤 Profile
                 </Link>
-                <Link href="/settings" className="block hover:underline">
+                <Link to="/settings" className="block hover:underline">
                   ⚙️ Settings
                 </Link>
-                <Link href="/about-us" className="block hover:underline">
+                <Link to="/about" className="block hover:underline">
                   ℹ️ About Us
                 </Link>
                 <button className="w-full text-left hover:underline">
@@ -154,7 +154,7 @@ export default function NavBar() {
         )}
 
         {/* Settings Icon */}
-        <Link href="/settings">
+        <Link to="/settings">
           <button
             className={`p-2 rounded-full transition ${
               theme === "light"
@@ -184,7 +184,7 @@ export default function NavBar() {
           {navLinks.map((link) => (
             <Link
               key={link.label}
-              href={link.href}
+              to={link.href as any}
               onClick={() => setMenuOpen(false)}
               className="text-lg font-semibold cursor-pointer hover:text-blue-500 block"
             >
@@ -194,19 +194,19 @@ export default function NavBar() {
 
           <div className="pt-4 border-t border-gray-300 dark:border-gray-700">
             {!isSignedUp && (
-              <Link href="/signUp" className="block mb-2">
+              <Link to="/signUp" className="block mb-2">
                 Sign Up
               </Link>
             )}
             {isSignedUp && !isLoggedIn && (
-              <Link href="/login" className="block">
+              <Link to="/signUp" className="block">
                 Login
               </Link>
             )}
           </div>
 
           <div className="pt-4 border-t border-gray-300 dark:border-gray-700">
-            <Link href="/settings">
+            <Link to="/settings">
               <button className="p-2 rounded-full border hover:bg-gray-200 transition">
                 <FiSettings size={20} />
               </button>

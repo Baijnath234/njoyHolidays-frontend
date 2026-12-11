@@ -204,5 +204,5 @@ export function searchContent(query: string): SearchResult[] {
     })
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
-    .map(({ score, ...item }) => item);
+    .map(({ score: _score, ...item }) => item);
 }
