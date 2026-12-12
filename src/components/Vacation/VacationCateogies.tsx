@@ -1,90 +1,88 @@
 "use client";
 
 import Image from "@/components/common/AppImage";
+import { Link } from "@tanstack/react-router";
 
 const categories = [
   {
-    title: "Relaxation",
-    description: "Beach, spa, or luxury resort trips for ultimate relaxation.",
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+    title: "Relaxation & Beach",
+    category: "Beach",
+    description: "Beachfront resorts, tropical lagoons, and rejuvenating island spas.",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
   },
   {
-    title: "Adventure",
-    description: "Hiking, camping, skiing, and wildlife safari adventures.",
-    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+    title: "Adventure & Trekking",
+    category: "Adventure",
+    description: "High-altitude passes, water sports, and curated wilderness expeditions.",
+    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
   },
   {
-    title: "Cultural / Educational",
-    description: "City tours, museums, and historical heritage sites.",
-    image: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1",
+    title: "Cultural & Heritage",
+    category: "Cultural",
+    description: "Historic palaces, temple trails, and guided local cultural immersions.",
+    image: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=900&q=80",
   },
   {
-    title: "Specialty",
-    description: "Cruises, honeymoons, and unique volunteer tourism.",
-    image: "https://images.unsplash.com/photo-1503220317375-aaad61436b1b",
+    title: "Honeymoon & Romance",
+    category: "Honeymoon",
+    description: "Overwater villas, candlelight dining, and intimate private getaways.",
+    image: "https://images.unsplash.com/photo-1503220317375-aaad61436b1b?auto=format&fit=crop&w=900&q=80",
   },
   {
-    title: "Family / Social",
-    description: "Family vacations, theme parks, and holiday gatherings.",
-    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    title: "Family Holidays",
+    category: "Family",
+    description: "Theme parks, wildlife safaris, and kid-friendly resort itineraries.",
+    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    title: "Luxury Escapes",
+    category: "Luxury",
+    description: "5-star hotels, private chauffeur transfers, and VIP experiences.",
+    image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80",
   },
 ];
 
 export default function VacationCategories() {
   return (
-    <section className="py-20 px-6 bg-gradient-to-b from-white to-blue-50">
-
-      {/* Heading */}
-      <div className="text-center mb-14">
-        <h2 className="text-4xl font-bold text-gray-800">
-          Choose Your Perfect Vacation
+    <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="text-center mb-12">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand-primary)] mb-2">
+          Travel Styles
+        </p>
+        <h2 className="text-3xl font-bold text-[var(--text-primary)]">
+          Choose Your Vacation Style
         </h2>
-
-        <p className="text-gray-600 mt-3 max-w-2xl mx-auto">
-          Whether you seek relaxation, adventure, or cultural experiences,
-          we have the perfect vacation designed for you.
+        <p className="text-sm text-[var(--text-muted)] mt-2 max-w-2xl mx-auto">
+          Filter packages directly by the kind of holiday experience you have in mind.
         </p>
       </div>
 
-      {/* Cards */}
-      <div className="max-w-7xl mx-auto grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-
-        {categories.map((category, index) => (
-          <div
-            key={index}
-            className="group relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition"
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {categories.map((cat) => (
+          <Link
+            key={cat.title}
+            to="/packages"
+            search={{ category: cat.category } as any}
+            className="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition h-64"
           >
-            {/* Image */}
-            <div className="relative h-64">
-              <Image
-                src={category.image}
-                alt={category.title}
-                fill
-                className="object-cover group-hover:scale-110 transition duration-500"
-              />
-            </div>
-
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-black/40 flex flex-col justify-end p-6">
-
-              <h3 className="text-xl font-bold text-white">
-                {category.title}
-              </h3>
-
-              <p className="text-sm text-gray-200 mt-2">
-                {category.description}
+            <Image
+              src={cat.image}
+              alt={cat.title}
+              fill
+              className="object-cover group-hover:scale-105 transition duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent flex flex-col justify-end p-6">
+              <h3 className="text-xl font-bold text-white">{cat.title}</h3>
+              <p className="text-xs sm:text-sm text-slate-200 mt-1.5">
+                {cat.description}
               </p>
-
-              <button className="mt-4 w-fit bg-[#0dbeff] hover:bg-[#0aa8e0] text-white px-4 py-2 rounded-lg text-sm">
-                Explore
-              </button>
-
+              <span className="mt-4 w-fit bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-semibold px-4 py-1.5 rounded-full text-xs transition">
+                Browse {cat.category} →
+              </span>
             </div>
-          </div>
+          </Link>
         ))}
-
       </div>
-
     </section>
   );
 }

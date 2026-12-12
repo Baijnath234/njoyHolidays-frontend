@@ -2,18 +2,16 @@
 
 import { useBooking } from "@/hooks/useBooking";
 import Image from "@/components/common/AppImage";
-import { Trash2, Plus, Minus } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 
 export function BookingCart() {
   const { bookings, removeBooking, updateQuantity, totalPrice } = useBooking();
 
   if (bookings.length === 0) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">
-          No bookings yet
-        </h2>
-        <p className="text-gray-600">
+      <div className="text-center py-10">
+        <h2 className="text-xl font-bold mb-2">No packages in cart</h2>
+        <p className="text-sm text-[var(--text-muted)]">
           Add packages or trips to get started!
         </p>
       </div>
@@ -21,17 +19,18 @@ export function BookingCart() {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h2 className="text-2xl font-bold mb-6">Your Booking Cart</h2>
+    <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-sm p-6">
+      <h2 className="text-xl font-bold mb-5 text-[var(--text-primary)]">
+        Selected Packages ({bookings.length})
+      </h2>
 
       <div className="space-y-4 mb-6">
         {bookings.map((item) => (
           <div
             key={item.id}
-            className="border rounded-lg p-4 flex gap-4 items-start"
+            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 flex gap-3.5 items-start"
           >
-            {/* Image */}
-            <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+            <div className="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-slate-200">
               <Image
                 src={item.image}
                 alt={item.title}
@@ -40,61 +39,73 @@ export function BookingCart() {
               />
             </div>
 
-            {/* Details */}
-            <div className="flex-grow">
-              <h3 className="font-bold text-lg">{item.title}</h3>
-              <p className="text-gray-600">{item.duration}</p>
-              <p className="font-semibold text-lg mt-2">
-                ₹{(item.price * item.quantity).toLocaleString()} 
-                <span className="text-sm font-normal text-gray-600">
-                  {" "}(₹{item.price.toLocaleString()} × {item.quantity} {item.unit})
+            <div className="flex-1 min-w-0">
+              <h3 className="font-bold text-sm text-[var(--text-primary)] line-clamp-1">
+                {item.title}
+              </h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                {item.duration}
+              </p>
+              <p className="font-bold text-sm text-[var(--brand-primary)] mt-2">
+                ₹{(item.price * item.quantity).toLocaleString()}
+                <span className="text-xs font-normal text-[var(--text-muted)]">
+                  {" "}
+                  (₹{item.price.toLocaleString()} × {item.quantity})
                 </span>
               </p>
-            </div>
 
-            {/* Quantity Controls */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                className="p-2 border rounded hover:bg-gray-100"
-              >
-                <Minus size={18} />
-              </button>
-              <span className="w-8 text-center font-semibold">
-                {item.quantity}
-              </span>
-              <button
-                onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                className="p-2 border rounded hover:bg-gray-100"
-              >
-                <Plus size={18} />
-              </button>
-            </div>
+              <div className="flex items-center justify-between mt-3">
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                    className="p-1 rounded hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  >
+                    <Minus size={14} />
+                  </button>
+                  <span className="w-6 text-center text-xs font-bold">
+                    {item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                    className="p-1 rounded hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
 
-            {/* Remove Button */}
-            <button
-              onClick={() => removeBooking(item.id)}
-              className="p-2 text-red-600 hover:bg-red-50 rounded"
-            >
-              <Trash2 size={20} />
-            </button>
+                <button
+                  type="button"
+                  onClick={() => removeBooking(item.id)}
+                  aria-label={`Remove ${item.title}`}
+                  className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </div>
           </div>
         ))}
       </div>
 
       {/* Price Summary */}
-      <div className="border-t pt-4 bg-gray-50 p-4 rounded-lg">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-gray-700">Subtotal:</span>
+      <div className="rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] p-4 space-y-2 text-sm">
+        <div className="flex justify-between items-center text-[var(--text-secondary)]">
+          <span>Subtotal</span>
           <span className="font-semibold">₹{totalPrice.toLocaleString()}</span>
         </div>
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-gray-700">Tax (10%):</span>
-          <span className="font-semibold">₹{(totalPrice * 0.1).toLocaleString()}</span>
+        <div className="flex justify-between items-center text-[var(--text-secondary)]">
+          <span>Estimated GST / Tax (10%)</span>
+          <span className="font-semibold">
+            ₹{Math.round(totalPrice * 0.1).toLocaleString()}
+          </span>
         </div>
-        <div className="flex justify-between items-center text-lg font-bold border-t pt-2 mt-2">
-          <span>Total:</span>
-          <span>₹{(totalPrice * 1.1).toLocaleString()}</span>
+        <div className="flex justify-between items-center text-base font-extrabold border-t border-[var(--border-subtle)] pt-2.5 mt-2 text-[var(--text-primary)]">
+          <span>Total Payable</span>
+          <span className="text-[var(--brand-primary)]">
+            ₹{Math.round(totalPrice * 1.1).toLocaleString()}
+          </span>
         </div>
       </div>
     </div>

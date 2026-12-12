@@ -1,9 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { FormEvent, useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { FaSearch, FaMapMarkerAlt, FaPlane, FaHotel, FaPassport } from "react-icons/fa";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Compass,
+  Hotel,
+  MapPin,
+  Plane,
+  Search,
+  Stamp,
+} from "lucide-react";
+import NavBar from "@/components/Layout/nabar";
+import Footer from "@/components/Layout/Footer";
 import { searchContent, SearchResult } from "@/data/searchData";
-import { useTheme } from "@/context/ThemeContext";
 
 type SearchParams = {
   q?: string;
@@ -19,236 +27,194 @@ export const Route = createFileRoute("/search")({
 function SearchPage() {
   const navigate = useNavigate();
   const { q = "" } = Route.useSearch();
-  const { theme } = useTheme();
-  const [results, setResults] = useState<SearchResult[]>([]);
   const [searchInput, setSearchInput] = useState(q);
-  const [isSearching, setIsSearching] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   useEffect(() => {
     setSearchInput(q);
   }, [q]);
 
-  const sectionBg =
-    theme === "light"
-      ? "bg-white text-black"
-      : theme === "dark"
-        ? "bg-[#0f172a] text-white"
-        : theme === "ocean"
-          ? "bg-gradient-to-r from-[#0f172a] to-[#0ea5e9] text-white"
-          : theme === "sunset"
-            ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white"
-            : "bg-[#0f172a] text-white";
-
-  const cardStyle =
-    theme === "light"
-      ? "bg-gray-100 border-gray-200 text-black hover:shadow-lg"
-      : "bg-white/10 border-white/10 text-white hover:bg-white/20";
-
-  const inputStyle =
-    theme === "light"
-      ? "bg-white border border-gray-300 text-black placeholder-gray-500"
-      : "bg-white/10 border border-white/20 text-white placeholder-gray-400";
-
-  const textMuted = theme === "light" ? "text-gray-600" : "text-gray-300";
+  const results = useMemo<SearchResult[]>(() => {
+    if (!q.trim()) return [];
+    const base = searchContent(q);
+    if (categoryFilter === "all") return base;
+    return base.filter((item) => item.category === categoryFilter);
+  }, [q, categoryFilter]);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case "destination":
-        return <FaMapMarkerAlt className="w-5 h-5" />;
+        return <MapPin size={18} />;
       case "service":
-        return <FaPlane className="w-5 h-5" />;
-      case "page":
-        return <FaHotel className="w-5 h-5" />;
+        return <Plane size={18} />;
       case "package":
-        return <FaPassport className="w-5 h-5" />;
+        return <Compass size={18} />;
+      case "page":
+        return <Hotel size={18} />;
       default:
-        return <FaSearch className="w-5 h-5" />;
+        return <Stamp size={18} />;
     }
   };
-
-  const getCategoryBadgeColor = (category: string) => {
-    switch (category) {
-      case "destination":
-        return "bg-blue-500/20 text-blue-300";
-      case "service":
-        return "bg-purple-500/20 text-purple-300";
-      case "page":
-        return "bg-green-500/20 text-green-300";
-      case "package":
-        return "bg-orange-500/20 text-orange-300";
-      default:
-        return "bg-gray-500/20 text-gray-300";
-    }
-  };
-
-  useEffect(() => {
-    if (!q) {
-      setResults([]);
-      setIsSearching(false);
-      return;
-    }
-
-    setIsSearching(true);
-    const timeout = setTimeout(() => {
-      const searchResults = searchContent(q);
-      setResults(searchResults);
-      setIsSearching(false);
-    }, 300);
-
-    return () => clearTimeout(timeout);
-  }, [q]);
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (searchInput.trim()) {
-      navigate({ to: "/search", search: { q: searchInput } });
+      navigate({ to: "/search", search: { q: searchInput.trim() } });
     }
   };
 
   return (
-    <div className={`${sectionBg} min-h-screen transition-all duration-500`}>
-      <div className="absolute -top-40 -left-40 w-[420px] h-[420px] bg-cyan-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" />
-      <div className="absolute -bottom-40 -right-40 w-[420px] h-[420px] bg-purple-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" />
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
+      <NavBar />
 
-      <div className="relative max-w-5xl mx-auto px-6 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-12 text-center"
-        >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Search Travel & Tours
+      <main className="flex-1 pt-28 pb-20 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-10">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-[var(--brand-soft)] text-[var(--brand-primary)] mb-3">
+            Sitewide Travel Search
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3">
+            Search Destinations, Packages &amp; Services
           </h1>
-          <p className={`${textMuted} text-lg mb-8`}>
-            Find destinations, packages, services, and more
+          <p className="text-sm sm:text-base text-[var(--text-muted)]">
+            Find tour packages, flight booking, hotels, and visa guides instantly.
           </p>
+        </div>
 
-          <form onSubmit={handleSearch} className="flex gap-2 mb-8">
+        <form
+          onSubmit={handleSearch}
+          className="flex flex-col sm:flex-row gap-3 mb-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3 shadow-sm"
+        >
+          <div className="relative flex-1">
+            <Search
+              size={18}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search for flights, hotels, destinations..."
-              className={`${inputStyle} flex-1 px-6 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-cyan-400 transition`}
+              placeholder="Search Bali, Dubai, Kashmir, flights, hotels, visa..."
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
             />
-            <button
-              type="submit"
-              className="bg-gradient-to-r from-cyan-400 to-blue-500 text-black px-8 py-3 rounded-full font-semibold hover:scale-105 transition shadow-lg"
-            >
-              <FaSearch className="inline mr-2" />
-              Search
-            </button>
-          </form>
-        </motion.div>
-
-        <div>
-          {isSearching ? (
-            <div className="flex justify-center items-center py-20">
-              <div className="animate-spin inline-block w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full" />
-            </div>
-          ) : q && results.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`${cardStyle} backdrop-blur-xl border p-12 rounded-2xl text-center`}
-            >
-              <FaSearch className="text-5xl mx-auto mb-4 opacity-50" />
-              <h2 className="text-2xl font-bold mb-2">No Results Found</h2>
-              <p className={textMuted}>
-                No travel destinations or services match "{q}". Try different keywords.
-              </p>
-            </motion.div>
-          ) : q && results.length > 0 ? (
-            <>
-              <div className="mb-6 text-sm">
-                <p className={textMuted}>
-                  Found <span className="font-bold text-cyan-400">{results.length}</span> results for "{q}"
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                {results.map((result, index) => (
-                  <motion.div
-                    key={result.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className={`${cardStyle} backdrop-blur-xl border p-6 rounded-xl transition-all duration-300 hover:scale-102`}
-                  >
-                    <Link to={result.href as any} className="block">
-                      <div className="flex items-start gap-4">
-                        <div className="mt-1 text-cyan-400">
-                          {getCategoryIcon(result.category)}
-                        </div>
-
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-xl font-bold">{result.title}</h3>
-                            <span className={`${getCategoryBadgeColor(result.category)} px-3 py-1 rounded-full text-xs font-semibold uppercase`}>
-                              {result.category}
-                            </span>
-                          </div>
-                          <p className={textMuted}>{result.description}</p>
-
-                          <div className="flex flex-wrap gap-2 mt-3">
-                            {result.keywords.slice(0, 3).map((keyword) => (
-                              <span
-                                key={keyword}
-                                className="text-xs px-2 py-1 rounded bg-white/10 border border-white/20"
-                              >
-                                {keyword}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="text-cyan-400 text-xl">→</div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`${cardStyle} backdrop-blur-xl border p-12 rounded-2xl text-center`}
-            >
-              <FaSearch className="text-5xl mx-auto mb-4 opacity-50" />
-              <h2 className="text-2xl font-bold mb-2">Start Your Search</h2>
-              <p className={textMuted}>
-                Enter a destination, service, or keyword above to find what you're looking for.
-              </p>
-            </motion.div>
-          )}
-        </div>
-
-        {!q && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mt-16 pt-12 border-t border-white/10"
+          </div>
+          <button
+            type="submit"
+            className="px-7 py-3 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition cursor-pointer"
           >
-            <h3 className="text-2xl font-bold mb-6 text-center">Popular Searches</h3>
-            <div className="grid md:grid-cols-3 gap-4">
-              {["Maldives", "Dubai", "Visa", "Flights", "Hotels", "Packages"].map(
-                (term) => (
-                  <Link
-                    key={term}
-                    to="/search"
-                    search={{ q: term }}
-                    className={`${cardStyle} backdrop-blur-xl border p-4 rounded-lg text-center hover:scale-105 transition`}
-                  >
-                    {term}
-                  </Link>
-                )
-              )}
+            Search
+          </button>
+        </form>
+
+        {q && (
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <p className="text-sm text-[var(--text-muted)]">
+              Found{" "}
+              <span className="font-bold text-[var(--text-primary)]">
+                {results.length}
+              </span>{" "}
+              results for &ldquo;{q}&rdquo;
+            </p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {["all", "package", "destination", "service", "page"].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold capitalize transition cursor-pointer ${
+                    categoryFilter === cat
+                      ? "bg-[var(--brand-primary)] text-white"
+                      : "bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
-          </motion.div>
+          </div>
         )}
-      </div>
+
+        {q && results.length === 0 ? (
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-12 text-center">
+            <Search size={40} className="mx-auto text-[var(--text-muted)] mb-3" />
+            <h2 className="text-xl font-bold mb-2">No Results Found</h2>
+            <p className="text-sm text-[var(--text-muted)] mb-6">
+              Nothing matched &ldquo;{q}&rdquo;. Browse all packages or contact us for a custom trip.
+            </p>
+            <Link
+              to="/packages"
+              className="inline-flex items-center px-6 py-2.5 rounded-full bg-[var(--brand-primary)] text-white text-sm font-semibold"
+            >
+              Browse All Packages
+            </Link>
+          </div>
+        ) : q && results.length > 0 ? (
+          <div className="space-y-3.5">
+            {results.map((result) => (
+              <Link
+                key={result.id}
+                to={result.href as any}
+                className="group block rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 hover:border-[var(--brand-primary)]/40 hover:shadow-md transition"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-primary)] flex items-center justify-center shrink-0 mt-0.5">
+                      {getCategoryIcon(result.category)}
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <h3 className="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--brand-primary)] transition-colors">
+                          {result.title}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+                          {result.category}
+                        </span>
+                      </div>
+                      <p className="text-sm text-[var(--text-muted)]">
+                        {result.description}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight
+                    size={18}
+                    className="text-[var(--brand-primary)] shrink-0 mt-2 group-hover:translate-x-1 transition-transform"
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-8">
+            <h2 className="text-lg font-bold mb-4 text-center">
+              Popular Travel Searches
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {[
+                "Maldives",
+                "Dubai",
+                "Bali",
+                "Kashmir",
+                "Visa",
+                "Flights",
+                "Hotels",
+                "Kerala",
+                "Ladakh",
+              ].map((term) => (
+                <Link
+                  key={term}
+                  to="/search"
+                  search={{ q: term }}
+                  className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-center text-sm font-semibold hover:border-[var(--brand-primary)]/40 hover:text-[var(--brand-primary)] transition"
+                >
+                  {term}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
     </div>
   );
 }

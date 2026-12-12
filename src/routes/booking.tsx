@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Briefcase } from "lucide-react";
 import NavBar from "@/components/Layout/nabar";
 import Footer from "@/components/Layout/Footer";
 import { BookingCart } from "@/components/Booking/BookingCart";
@@ -19,46 +20,48 @@ function BookingPage() {
   };
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
       <NavBar />
 
-      <main className="min-h-screen bg-gray-50 py-12">
-        <div className="max-w-6xl mx-auto px-6">
+      <main className="flex-1 pt-28 pb-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-[var(--brand-soft)] text-[var(--brand-primary)] mb-3">
+              Trip Checkout
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold mb-2">
               Complete Your Booking
             </h1>
-            <p className="text-gray-600">
-              Review your selections and provide your details to finalize your booking.
+            <p className="text-sm sm:text-base text-[var(--text-muted)]">
+              Review your selected packages and share traveler details to confirm your itinerary.
             </p>
           </div>
 
           {bookings.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-lg p-12 text-center">
-              <div className="text-6xl mb-4">📦</div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                Your cart is empty
-              </h2>
-              <p className="text-gray-600 mb-6">
-                Add packages or trips to get started!
+            <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-12 text-center shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-primary)] flex items-center justify-center mx-auto mb-5">
+                <Briefcase size={30} />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">Your trip cart is empty</h2>
+              <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto mb-6">
+                Explore our domestic and international tour packages, compare pricing, and add your favorite trip here.
               </p>
               <Link
-                to="/product/$slug"
-                params={{ slug: "bali-adventure-1" }}
-                className="inline-block bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-700 transition-all"
+                to="/packages"
+                className="inline-flex items-center px-7 py-3 rounded-full bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition"
               >
-                Browse Packages
+                Browse Tour Packages
               </Link>
             </div>
           ) : (
-            <div className="grid lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-1 order-2 lg:order-1">
-                <div className="sticky top-6">
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-5 order-2 lg:order-1">
+                <div className="sticky top-24">
                   <BookingCart />
                 </div>
               </div>
 
-              <div className="lg:col-span-2 order-1 lg:order-2">
+              <div className="lg:col-span-7 order-1 lg:order-2">
                 <BookingForm onSubmit={handleBookingComplete} />
               </div>
             </div>
@@ -67,6 +70,6 @@ function BookingPage() {
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

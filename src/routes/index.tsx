@@ -17,25 +17,22 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
       <NavBar />
 
-      <main className="relative z-0">
+      <main className="flex-1">
         <WelcomePage />
-      </main>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <Exploer />
+        <PopularDestinations />
         <HotelBooking />
         <FlightBooking />
-        <Visa />
-        <PopularDestinations />
+        <Visa compact />
         <CustomerReviews />
         <WhyChooseUs />
         <ContactCTA />
-      </div>
+      </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

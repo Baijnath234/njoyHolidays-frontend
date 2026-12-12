@@ -3,213 +3,247 @@
 import Image from "@/components/common/AppImage";
 import { useEffect, useState } from "react";
 import Images from "../../../public/asset/images/NjoyHolidays_logo.png";
-import { Link } from "@tanstack/react-router";
-import { FaUserCircle } from "react-icons/fa";
-import { FiSettings } from "react-icons/fi";
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  Briefcase,
+  GitCompareArrows,
+  Menu,
+  Moon,
+  Palette,
+  Search,
+  Settings,
+  Sun,
+  X,
+} from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { useBooking } from "@/hooks/useBooking";
+import { useCompare } from "@/context/CompareContext";
 
 export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const { bookings } = useBooking();
+  const { compareList, setIsCompareOpen } = useCompare();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  // 🔐 AUTH STATES (replace with real auth later)
-  const [isLoggedIn] = useState(false);
-  const [isSignedUp] = useState(false);
-  const { theme } = useTheme();
-
-  const toggleMenu = () => setMenuOpen(!menuOpen);
-  const toggleProfileModal = () => setShowProfileModal((prev) => !prev);
+  const totalCartItems = bookings.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.pageYOffset > 10);
+      setIsScrolled(window.scrollY > 12);
     };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Element;
-      const isHamburgerButton = target.closest('button[aria-label="Toggle mobile menu"]');
-      const isMenuContainer = target.closest('.mobile-menu-container');
-      const isProfileContainer = target.closest('.profile-modal-container');
-
-      if (menuOpen && !isMenuContainer && !isHamburgerButton) {
-        setMenuOpen(false);
-      }
-      if (showProfileModal && !isProfileContainer) {
-        setShowProfileModal(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [menuOpen, showProfileModal]);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   const navLinks = [
-    { label: "Home", href: "/" },
     { label: "Packages", href: "/packages" },
     { label: "Domestic", href: "/domestic" },
     { label: "International", href: "/international" },
+    { label: "Flights", href: "/flight" },
+    { label: "Hotels", href: "/hotels" },
+    { label: "Visa", href: "/visa" },
     { label: "Services", href: "/services" },
   ];
 
-  // 🎨 THEME BASED NAVBAR STYLE
-  const navBg =
-    theme === "light"
-      ? "bg-sky-400 text-black"
-      : theme === "dark"
-        ? "bg-[#020617] text-white"
-        : theme === "ocean"
-          ? "bg-[#0f172a] text-cyan-300"
-          : theme === "sunset"
-            ? "bg-gradient-to-r from-orange-500 to-pink-500 text-white"
-            : "bg-[#020617] text-white";
+  const cycleTheme = () => {
+    const order: Array<"light" | "dark" | "ocean" | "sunset"> = [
+      "light",
+      "dark",
+      "ocean",
+      "sunset",
+    ];
+    const next = order[(order.indexOf(theme) + 1) % order.length];
+    setTheme(next);
+  };
+
+  const isLightNavbar = theme === "light" || theme === "sunset";
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 transition-all duration-300
-      ${isScrolled ? "backdrop-blur-lg shadow-lg" : ""}
-      ${navBg}`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
+        isScrolled ? "shadow-sm backdrop-blur-xl" : "backdrop-blur-md"
+      }`}
+      style={{
+        backgroundColor: "var(--surface-nav)",
+        borderColor: "var(--surface-nav-border)",
+        color: "var(--text-primary)",
+      }}
     >
-      {/* Logo */}
-      <Link to="/" className="flex items-center">
-        <div className="relative w-[140px] h-[50px]">
-          <Image
-            src={Images}
-            alt="NjoyHolidayz Logo"
-            fill
-            className="object-contain"
-          />
-        </div>
-      </Link>
-
-      {/* Desktop Menu */}
-      <nav className="hidden md:flex items-center gap-10 absolute left-1/2 -translate-x-1/2">
-        {navLinks.map((link) => (
-          <Link
-            key={link.label}
-            to={link.href as any}
-            className="relative font-medium group"
-          >
-            {link.label}
-            <span className="absolute left-0 -bottom-1 h-[2px] w-0 bg-blue-500 transition-all duration-300 group-hover:w-full"></span>
-          </Link>
-        ))}
-      </nav>
-
-      {/* Right Side */}
-      <div className="hidden md:flex items-center gap-4 relative">
-        {/* Not Signed Up */}
-        {!isSignedUp && (
-          <Link to="/signUp">
-            <button
-              className={`px-4 py-2 rounded-full transition ${
-                theme === "light"
-                  ? "bg-white text-black hover:bg-gray-200"
-                  : "bg-blue-500 text-white hover:bg-blue-600"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Brand Logo */}
+        <Link to="/" className="flex items-center shrink-0 group">
+          <div className="relative w-[156px] h-[40px]">
+            <Image
+              src={Images}
+              alt="NjoyHolidayz Logo"
+              fill
+              priority
+              className={`object-contain transition-transform duration-200 group-hover:scale-[1.02] ${
+                isLightNavbar
+                  ? "invert hue-rotate-180 contrast-125 brightness-95"
+                  : ""
               }`}
-            >
-              Sign Up
-            </button>
-          </Link>
-        )}
-
-        {/* Signed but Not Logged In */}
-        {isSignedUp && !isLoggedIn && (
-          <Link to="/signUp">
-            <button className="px-4 py-2 rounded-full border border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white transition">
-              Login
-            </button>
-          </Link>
-        )}
-
-        {/* Logged In */}
-        {isLoggedIn && (
-          <div className="relative">
-            <button onClick={toggleProfileModal}>
-              <FaUserCircle size={30} />
-            </button>
-
-            {showProfileModal && (
-              <div className="profile-modal-container absolute right-0 mt-3 w-48 bg-white dark:bg-[#1a2238] rounded-xl shadow-lg p-3 space-y-2 text-sm z-50">
-                <Link to={"/profile" as any} className="block hover:underline">
-                  👤 Profile
-                </Link>
-                <Link to="/settings" className="block hover:underline">
-                  ⚙️ Settings
-                </Link>
-                <Link to="/about" className="block hover:underline">
-                  ℹ️ About Us
-                </Link>
-                <button className="w-full text-left hover:underline">
-                  🚪 Logout
-                </button>
-              </div>
-            )}
+            />
           </div>
-        )}
-
-        {/* Settings Icon */}
-        <Link to="/settings">
-          <button
-            className={`p-2 rounded-full transition ${
-              theme === "light"
-                ? "border-white hover:bg-white/30"
-                : "border-gray-300 hover:bg-gray-100 dark:hover:bg-[#1a2238]"
-            }`}
-          >
-            <FiSettings size={20} />
-          </button>
         </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden lg:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const isActive =
+              pathname === link.href ||
+              (link.href !== "/" && pathname.startsWith(link.href));
+
+            return (
+              <Link
+                key={link.label}
+                to={link.href as any}
+                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-[var(--brand-soft)] text-[var(--brand-primary)] font-semibold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Actions */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {compareList.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsCompareOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--brand-soft)] text-[var(--brand-primary)] border border-[var(--brand-primary)]/20 hover:opacity-90 transition cursor-pointer"
+            >
+              <GitCompareArrows size={14} />
+              <span>Compare ({compareList.length})</span>
+            </button>
+          )}
+
+          <Link
+            to="/search"
+            aria-label="Search destinations and packages"
+            className="p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:border-[var(--brand-primary)]/40 transition"
+          >
+            <Search size={17} />
+          </Link>
+
+          <Link
+            to="/booking"
+            aria-label="Trip Cart"
+            className="relative p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--brand-primary)] hover:border-[var(--brand-primary)]/40 transition"
+          >
+            <Briefcase size={17} />
+            {totalCartItems > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand-warm)] text-white text-[10px] font-bold flex items-center justify-center">
+                {totalCartItems}
+              </span>
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={cycleTheme}
+            title={`Theme: ${theme} (click to switch)`}
+            aria-label="Switch theme"
+            className="hidden sm:inline-flex p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--brand-primary)] transition cursor-pointer"
+          >
+            {theme === "light" ? (
+              <Sun size={17} />
+            ) : theme === "dark" ? (
+              <Moon size={17} />
+            ) : (
+              <Palette size={17} />
+            )}
+          </button>
+
+          <Link
+            to="/contact"
+            className="hidden md:inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-[var(--brand-primary)] text-white hover:opacity-95 shadow-sm transition"
+          >
+            Plan a Trip
+          </Link>
+
+          <Link
+            to="/signUp"
+            className="hidden xl:inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
+          >
+            Sign In
+          </Link>
+
+          {/* Mobile Hamburger */}
+          <button
+            type="button"
+            className="lg:hidden p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)]"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="Toggle mobile menu"
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Menu Button */}
-      <button
-        className="md:hidden flex flex-col space-y-1 p-2"
-        onClick={toggleMenu}
-        aria-label="Toggle mobile menu"
-      >
-        <span className={`block w-6 h-0.5 transition-all duration-300 ${theme === "light" ? "bg-black" : "bg-white"} ${menuOpen ? "rotate-45 translate-y-1.5" : ""}`}></span>
-        <span className={`block w-6 h-0.5 transition-all duration-300 ${theme === "light" ? "bg-black" : "bg-white"} ${menuOpen ? "opacity-0" : ""}`}></span>
-        <span className={`block w-6 h-0.5 transition-all duration-300 ${theme === "light" ? "bg-black" : "bg-white"} ${menuOpen ? "-rotate-45 -translate-y-1.5" : ""}`}></span>
-      </button>
-
-      {/* Mobile Menu */}
+      {/* Mobile Menu Drawer */}
       {menuOpen && (
-        <div className={`mobile-menu-container md:hidden absolute top-full left-0 right-0 px-6 py-6 space-y-4 shadow-lg z-50 ${navBg}`}>
-          {navLinks.map((link) => (
+        <div
+          className="lg:hidden border-t px-4 py-5 space-y-2 shadow-xl"
+          style={{
+            backgroundColor: "var(--surface-elevated)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          <div className="grid grid-cols-2 gap-2">
             <Link
-              key={link.label}
-              to={link.href as any}
-              onClick={() => setMenuOpen(false)}
-              className="text-lg font-semibold cursor-pointer hover:text-blue-500 block"
+              to="/"
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--surface-subtle)]"
             >
-              {link.label}
+              Home
             </Link>
-          ))}
-
-          <div className="pt-4 border-t border-gray-300 dark:border-gray-700">
-            {!isSignedUp && (
-              <Link to="/signUp" className="block mb-2">
-                Sign Up
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                to={link.href as any}
+                className="px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--surface-subtle)]"
+              >
+                {link.label}
               </Link>
-            )}
-            {isSignedUp && !isLoggedIn && (
-              <Link to="/signUp" className="block">
-                Login
-              </Link>
-            )}
+            ))}
+            <Link
+              to="/about"
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--surface-subtle)]"
+            >
+              About Us
+            </Link>
+            <Link
+              to="/contact"
+              className="px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--surface-subtle)]"
+            >
+              Contact
+            </Link>
           </div>
 
-          <div className="pt-4 border-t border-gray-300 dark:border-gray-700">
-            <Link to="/settings">
-              <button className="p-2 rounded-full border hover:bg-gray-200 transition">
-                <FiSettings size={20} />
-              </button>
+          <div className="pt-3 mt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+            <Link
+              to="/signUp"
+              className="flex-1 text-center py-2.5 rounded-xl text-sm font-semibold bg-[var(--brand-primary)] text-white"
+            >
+              Sign In / Register
+            </Link>
+            <Link
+              to="/settings"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-[var(--border-subtle)]"
+            >
+              <Settings size={16} />
+              <span>Theme</span>
             </Link>
           </div>
         </div>

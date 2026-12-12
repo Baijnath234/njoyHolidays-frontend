@@ -9,10 +9,12 @@ export const Route = createFileRoute("/domestic")({
 
 function DomesticPage() {
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
       <NavBar />
-      <Domestic />
+      <main className="flex-1">
+        <Domestic />
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -2,167 +2,328 @@
 
 import Image from "@/components/common/AppImage";
 import { motion } from "framer-motion";
-import { FaSearch } from "react-icons/fa";
 import { Link, useNavigate } from "@tanstack/react-router";
-import Banner1 from "../../../public/asset/images/Dadra.jpg";
-import { useTheme } from "@/context/ThemeContext";
 import { useState } from "react";
+import {
+  Calendar,
+  Compass,
+  Hotel,
+  MapPin,
+  Plane,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Stamp,
+} from "lucide-react";
+import Banner1 from "../../../public/asset/images/Dadra.jpg";
+
+type HeroTab = "packages" | "flights" | "hotels" | "visa";
+
+const trendingDestinations = [
+  { label: "Bali", q: "Bali" },
+  { label: "Dubai", q: "Dubai" },
+  { label: "Maldives", q: "Maldives" },
+  { label: "Kashmir", q: "Kashmir" },
+  { label: "Kerala", q: "Kerala" },
+  { label: "Ladakh", q: "Ladakh" },
+];
 
 export default function WelcomePage() {
-  const { theme } = useTheme();
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<HeroTab>("packages");
+  const [packageQuery, setPackageQuery] = useState("");
+  const [regionFilter, setRegionFilter] = useState("All");
 
-  const handleSearch = (e: React.FormEvent) => {
+  const [flightFrom, setFlightFrom] = useState("");
+  const [flightTo, setFlightTo] = useState("");
+  const [flightDate, setFlightDate] = useState("");
+
+  const [hotelCity, setHotelCity] = useState("");
+  const [hotelCheckIn, setHotelCheckIn] = useState("");
+
+  const [visaCountry, setVisaCountry] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate({ to: "/search", search: { q: searchQuery } });
+    if (activeTab === "packages") {
+      if (packageQuery.trim()) {
+        navigate({ to: "/packages", search: { q: packageQuery.trim(), region: regionFilter !== "All" ? regionFilter : undefined } as any });
+      } else {
+        navigate({ to: "/packages", search: (regionFilter !== "All" ? { region: regionFilter } : {}) as any });
+      }
+      return;
     }
+    if (activeTab === "flights") {
+      navigate({
+        to: "/flight",
+        search: {
+          from: flightFrom || undefined,
+          to: flightTo || undefined,
+          date: flightDate || undefined,
+        } as any,
+      });
+      return;
+    }
+    if (activeTab === "hotels") {
+      navigate({
+        to: "/hotels",
+        search: {
+          city: hotelCity || undefined,
+          checkIn: hotelCheckIn || undefined,
+        } as any,
+      });
+      return;
+    }
+    navigate({
+      to: "/visa",
+      search: { country: visaCountry || undefined } as any,
+    });
   };
 
-  // 🎨 THEME BACKGROUND
-  const sectionBg =
-    theme === "light"
-      ? "bg-sky-100"
-      : theme === "dark"
-      ? "bg-[#0f172a]"
-      : theme === "ocean"
-      ? "bg-gradient-to-r from-[#0f172a] to-[#0ea5e9]"
-      : theme === "sunset"
-      ? "bg-gradient-to-r from-orange-400 to-pink-500"
-      : "bg-[#0f172a]";
-
-  // 🎨 TEXT COLOR
-  // const textColor = theme === "light" ? "text-black" : "text-white";
+  const tabs: { id: HeroTab; label: string; icon: React.ReactNode }[] = [
+    { id: "packages", label: "Tour Packages", icon: <Compass size={16} /> },
+    { id: "flights", label: "Flights", icon: <Plane size={16} /> },
+    { id: "hotels", label: "Hotels", icon: <Hotel size={16} /> },
+    { id: "visa", label: "Visa Help", icon: <Stamp size={16} /> },
+  ];
 
   return (
-    <section
-      className={`${sectionBg} min-h-[80vh] flex items-center justify-center px-4 relative overflow-hidden transition-all duration-500`}
-    >
-      {/* ✈️ Plane Animation */}
-      <motion.div
-        initial={{ x: -300, y: 100, opacity: 0 }}
-        animate={{
-          x: [-300, 200, 600],
-          y: [100, -50, -120],
-          opacity: [1, 1, 1],
-          rotate: [1, 10, 5],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute z-20 pointer-events-none"
-      >
-        <Image
-          src="/asset/images/plane.png"
-          alt="plane"
-          width={280}
-          height={280}
-          className="object-contain drop-shadow-2xl"
-        />
-      </motion.div>
-
-      {/* 🌈 BLOBS */}
-      <div className="absolute -top-32 -left-32 w-[400px] h-[400px] bg-blue-300/20 blur-3xl rounded-full animate-pulse" />
-      <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-cyan-300/20 blur-3xl rounded-full animate-pulse" />
-
-      {/* HERO CARD */}
-      <div className="relative w-full max-w-6xl rounded-[32px] overflow-hidden shadow-2xl">
-        
-        {/* IMAGE */}
+    <section className="relative pt-20 overflow-hidden">
+      {/* Hero Background Wrapper */}
+      <div className="relative min-h-[600px] lg:min-h-[650px] flex items-center py-14 sm:py-20">
         <Image
           src={Banner1}
-          alt="travel"
-          className="w-full h-[500px] object-cover"
+          alt="Scenic coastal destination"
+          fill
           priority
+          className="object-cover"
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/60 to-slate-950/85" />
 
-        {/* OVERLAY */}
-        <div
-          className={`absolute inset-0 ${
-            theme === "light"
-              ? "bg-gradient-to-r from-white/40 to-transparent"
-              : "bg-gradient-to-r from-black/40 via-black/10 to-transparent"
-          }`}
-        />
-
-        {/* LIGHT EFFECT */}
-        <div className="absolute top-10 left-10 w-[200px] h-[200px] bg-white/20 blur-2xl rounded-full animate-pulse" />
-
-        {/* GLASS CARD */}
-        <motion.div
-          initial={{ opacity: 0, x: 80 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9 }}
-          whileHover={{ scale: 1.02 }}
-          className={`absolute right-4 md:right-8 top-1/2 -translate-y-1/2 backdrop-blur-2xl border p-6 md:p-8 rounded-3xl max-w-sm md:max-w-md shadow-xl
-          ${
-            theme === "light"
-              ? "bg-white/70 border-gray-200 text-black"
-              : "bg-white/20 border-white/30 text-white"
-          }`}
-        >
-          <h2 className="text-4xl font-bold leading-tight">
-            Discover Your <br /> Next Escape
-          </h2>
-
-          <p className="mt-4 text-sm leading-relaxed">
-            Find unforgettable destinations, curated experiences, and seamless
-            travel planning — all in one place.
-          </p>
-
-          <button className="mt-6 bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3 rounded-full text-white font-semibold shadow-lg hover:scale-105 transition">
-            <Link to="/contact">BOOK NOW</Link>
-          </button>
-        </motion.div>
-
-        {/* SEARCH BAR */}
-        <motion.form
-          onSubmit={handleSearch}
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className={`absolute bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:right-8 md:translate-x-0 flex items-center rounded-full px-2 py-2 shadow-xl gap-2
-          ${
-            theme === "light"
-              ? "bg-white text-black"
-              : "bg-white/90 text-black"
-          }`}
-        >
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search destinations..."
-            className={`outline-none bg-transparent px-4 py-2 text-sm w-32 sm:w-48 md:w-64 placeholder-gray-600 ${
-              theme === "light" ? "text-black" : "text-gray-700"
-            }`}
-          />
-
-          <button 
-            type="submit"
-            className="bg-blue-600 p-2 rounded-full text-white hover:scale-110 transition"
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          {/* Top Trust Pill & Headline */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center max-w-3xl mx-auto text-white mb-10"
           >
-            <FaSearch size={14} />
-          </button>
-        </motion.form>
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white/15 backdrop-blur-md border border-white/20 text-sky-200 mb-5">
+              <Sparkles size={14} className="text-sky-300" />
+              Curated Domestic &amp; International Travel
+            </span>
 
-        {/* CURVE */}
-        <div
-          className={`hidden md:block absolute bottom-0 left-0 w-[200px] h-[140px] rounded-tr-[120px]
-          ${theme === "light" ? "bg-white" : "bg-[#f4f1ee]"}`}
-        />
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
+              Discover Your Next{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-200">
+                Unforgettable Escape
+              </span>
+            </h1>
 
-        {/* FLOAT ICON */}
-        <motion.div
-          animate={{ y: [0, -15, 0] }}
-          transition={{ duration: 4, repeat: Infinity }}
-          className="absolute top-10 right-10 text-white/30 text-5xl"
-        >
-          ✈️
-        </motion.div>
+            <p className="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl mx-auto">
+              Explore handpicked tour packages, compare itineraries and transparent pricing, and book flights, hotels, and visas in one seamless platform.
+            </p>
+          </motion.div>
+
+          {/* Multi-Service Search Console */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="max-w-4xl mx-auto rounded-3xl border border-white/15 bg-[var(--surface-elevated)]/95 backdrop-blur-xl shadow-2xl p-3 sm:p-5 text-[var(--text-primary)]"
+          >
+            {/* Tabs */}
+            <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-subtle)] pb-3 mb-4">
+              {tabs.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                      active
+                        ? "bg-[var(--brand-primary)] text-white shadow-sm"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+                    }`}
+                  >
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Dynamic Form */}
+            <form onSubmit={handleSubmit}>
+              {activeTab === "packages" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div className="md:col-span-6 relative">
+                    <MapPin
+                      size={17}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                    />
+                    <input
+                      type="text"
+                      value={packageQuery}
+                      onChange={(e) => setPackageQuery(e.target.value)}
+                      placeholder="Where do you want to go? (e.g., Bali, Kashmir, Dubai)"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <select
+                      value={regionFilter}
+                      onChange={(e) => setRegionFilter(e.target.value)}
+                      className="w-full px-3.5 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    >
+                      <option value="All">All Regions</option>
+                      <option value="Domestic">Domestic (India)</option>
+                      <option value="International">International</option>
+                    </select>
+                  </div>
+                  <div className="md:col-span-3">
+                    <button
+                      type="submit"
+                      className="w-full h-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition shadow-sm cursor-pointer"
+                    >
+                      <Search size={16} />
+                      <span>Find Packages</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "flights" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div className="md:col-span-3">
+                    <input
+                      type="text"
+                      value={flightFrom}
+                      onChange={(e) => setFlightFrom(e.target.value)}
+                      placeholder="From city (e.g., Delhi)"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <input
+                      type="text"
+                      value={flightTo}
+                      onChange={(e) => setFlightTo(e.target.value)}
+                      placeholder="To city (e.g., Dubai)"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3 relative">
+                    <Calendar
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+                    />
+                    <input
+                      type="date"
+                      value={flightDate}
+                      onChange={(e) => setFlightDate(e.target.value)}
+                      className="w-full pl-10 pr-3 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <button
+                      type="submit"
+                      className="w-full h-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition shadow-sm cursor-pointer"
+                    >
+                      <Plane size={16} />
+                      <span>Search Flights</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "hotels" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div className="md:col-span-6 relative">
+                    <Hotel
+                      size={17}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                    />
+                    <input
+                      type="text"
+                      value={hotelCity}
+                      onChange={(e) => setHotelCity(e.target.value)}
+                      placeholder="City or resort name (e.g., Dubai, Goa, Udaipur)"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <input
+                      type="date"
+                      value={hotelCheckIn}
+                      onChange={(e) => setHotelCheckIn(e.target.value)}
+                      className="w-full px-3.5 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <button
+                      type="submit"
+                      className="w-full h-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition shadow-sm cursor-pointer"
+                    >
+                      <Search size={16} />
+                      <span>Search Hotels</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "visa" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div className="md:col-span-9 relative">
+                    <Stamp
+                      size={17}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                    />
+                    <input
+                      type="text"
+                      value={visaCountry}
+                      onChange={(e) => setVisaCountry(e.target.value)}
+                      placeholder="Destination country for visa (e.g., Dubai, Schengen, Singapore, Vietnam)"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <button
+                      type="submit"
+                      className="w-full h-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition shadow-sm cursor-pointer"
+                    >
+                      <ShieldCheck size={16} />
+                      <span>Check Visa Info</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+
+            {/* Trending Destinations Strip */}
+            <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[var(--text-muted)]">
+                  Trending:
+                </span>
+                {trendingDestinations.map((dest) => (
+                  <Link
+                    key={dest.label}
+                    to="/packages"
+                    search={{ q: dest.q } as any}
+                    className="px-3 py-1 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--brand-soft)] text-[var(--text-secondary)] hover:text-[var(--brand-primary)] font-medium transition"
+                  >
+                    {dest.label}
+                  </Link>
+                ))}
+              </div>
+              <span className="text-[var(--text-muted)] hidden sm:inline">
+                Zero hidden fees • 24/7 concierge support
+              </span>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

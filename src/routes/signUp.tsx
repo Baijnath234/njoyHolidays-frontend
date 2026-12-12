@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { API_CONFIG, API_ENDPOINTS, getFullUrl } from "@/config/api";
+import NavBar from "@/components/Layout/nabar";
+import Footer from "@/components/Layout/Footer";
 
 export const Route = createFileRoute("/signUp")({
   component: AuthForm,
@@ -21,6 +22,7 @@ interface ErrorType {
   phone?: string;
   password?: string;
   confirmPassword?: string;
+  form?: string;
 }
 
 function AuthForm() {
@@ -41,14 +43,8 @@ function AuthForm() {
   const validate = () => {
     const newErrors: ErrorType = {};
 
-    if (!formData.email) {
-      newErrors.email = "Email is required";
-    }
-
-    if (!formData.password) {
-      newErrors.password = "Password required";
-    }
-
+    if (!formData.email) newErrors.email = "Email is required";
+    if (!formData.password) newErrors.password = "Password is required";
     if (!isLogin && formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
     }
@@ -62,6 +58,7 @@ function AuthForm() {
     if (!validate()) return;
 
     setLoading(true);
+    setErrors({});
 
     try {
       if (!isLogin) {
@@ -81,12 +78,7 @@ function AuthForm() {
         );
 
         const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.message || "Registration failed");
-        }
-
-        alert("Registration successful");
+        if (!res.ok) throw new Error(data.message || "Registration failed");
         setIsLogin(true);
       } else {
         const res = await fetch(
@@ -102,24 +94,21 @@ function AuthForm() {
         );
 
         const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.message || "Invalid credentials");
-        }
+        if (!res.ok) throw new Error(data.message || "Invalid credentials");
 
         localStorage.setItem("token", data.accessToken);
         localStorage.setItem("role", data.user.role);
 
-        const role = data.user?.role;
-
-        if (role === "ADMIN") {
+        if (data.user?.role === "ADMIN") {
           navigate({ to: "/admin" });
         } else {
           navigate({ to: "/" });
         }
       }
     } catch (error) {
-      if (error instanceof Error) alert(error.message);
+      setErrors({
+        form: error instanceof Error ? error.message : "Authentication failed",
+      });
     } finally {
       setLoading(false);
     }
@@ -132,105 +121,136 @@ function AuthForm() {
     });
   };
 
+  const inputClass =
+    "w-full px-4 py-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]";
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center bg-[#0f172a] overflow-hidden text-white">
-      <div className="absolute -top-40 -left-40 w-[420px] h-[420px] bg-cyan-400/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute -bottom-40 -right-40 w-[420px] h-[420px] bg-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
+      <NavBar />
 
-      <motion.div
-        initial={{ opacity: 0, y: 60 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        className="relative bg-white/10 backdrop-blur-xl border border-white/20 p-10 rounded-2xl shadow-2xl w-[420px]"
-      >
-        <h2 className="text-3xl font-bold text-center mb-2">
-          {isLogin ? "Welcome Back ✈️" : "Start Your Journey 🌍"}
-        </h2>
+      <main className="flex-1 flex items-center justify-center px-4 pt-28 pb-16">
+        <div className="w-full max-w-md rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-8 shadow-xl">
+          <div className="text-center mb-6">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-[var(--brand-soft)] text-[var(--brand-primary)] mb-3">
+              Traveler Account
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold">
+              {isLogin ? "Welcome Back" : "Create Your Account"}
+            </h1>
+            <p className="text-sm text-[var(--text-muted)] mt-1">
+              {isLogin
+                ? "Sign in to manage your bookings and saved trips"
+                : "Register with Njoy Holidayz to start planning"}
+            </p>
+          </div>
 
-        <p className="text-center text-gray-300 text-sm mb-6">
-          {isLogin
-            ? "Login to explore amazing travel packages"
-            : "Create your account to start travelling"}
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            onChange={handleChange}
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-cyan-400"
-          />
-          {errors.email && (
-            <p className="text-red-400 text-sm">{errors.email}</p>
+          {errors.form && (
+            <div className="mb-4 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs">
+              {errors.form}
+            </div>
           )}
 
-          {!isLogin && (
-            <input
-              type="text"
-              name="username"
-              placeholder="Username"
-              onChange={handleChange}
-              className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none"
-            />
-          )}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                onChange={handleChange}
+                className={inputClass}
+              />
+              {errors.email && (
+                <p className="text-rose-500 text-xs mt-1">{errors.email}</p>
+              )}
+            </div>
 
-          {!isLogin && (
-            <input
-              type="text"
-              name="phone"
-              placeholder="Phone Number"
-              onChange={handleChange}
-              className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none"
-            />
-          )}
+            {!isLogin && (
+              <>
+                <input
+                  type="text"
+                  name="username"
+                  placeholder="Full Name"
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone Number"
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+              </>
+            )}
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            onChange={handleChange}
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none"
-          />
+            <div>
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                onChange={handleChange}
+                className={inputClass}
+              />
+              {errors.password && (
+                <p className="text-rose-500 text-xs mt-1">{errors.password}</p>
+              )}
+            </div>
 
-          {!isLogin && (
-            <input
-              type="password"
-              name="confirmPassword"
-              placeholder="Confirm Password"
-              onChange={handleChange}
-              className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none"
-            />
-          )}
+            {!isLogin && (
+              <div>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Confirm Password"
+                  onChange={handleChange}
+                  className={inputClass}
+                />
+                {errors.confirmPassword && (
+                  <p className="text-rose-500 text-xs mt-1">
+                    {errors.confirmPassword}
+                  </p>
+                )}
+              </div>
+            )}
 
-          <motion.button
-            whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.95 }}
-            type="submit"
-            className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black py-3 rounded-lg font-semibold shadow-lg"
-          >
-            {loading ? "Processing..." : isLogin ? "Login" : "Sign Up"}
-          </motion.button>
-        </form>
-
-        <div className="text-center mt-6 space-y-2">
-          <p
-            onClick={() => setIsLogin(!isLogin)}
-            className="cursor-pointer text-cyan-400 text-sm hover:underline"
-          >
-            {isLogin ? "Create new account" : "Already have an account? Login"}
-          </p>
-
-          {isLogin && (
-            <Link
-              to="/forgot-password"
-              className="text-sm text-gray-300 hover:text-cyan-400"
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
             >
-              Forgot Password?
-            </Link>
-          )}
+              {loading ? "Processing..." : isLogin ? "Sign In" : "Create Account"}
+            </button>
+          </form>
+
+          <div className="text-center mt-6 pt-5 border-t border-[var(--border-subtle)] space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setErrors({});
+              }}
+              className="text-sm font-semibold text-[var(--brand-primary)] hover:underline cursor-pointer"
+            >
+              {isLogin
+                ? "New to Njoy Holidayz? Create an account"
+                : "Already have an account? Sign In"}
+            </button>
+
+            {isLogin && (
+              <div>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--brand-primary)]"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
-      </motion.div>
-    </section>
+      </main>
+
+      <Footer />
+    </div>
   );
 }

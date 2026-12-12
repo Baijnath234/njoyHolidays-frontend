@@ -1,199 +1,290 @@
 "use client";
 
-import React, { useMemo } from "react";
-import baliImage from "../../../public/asset/images/Bali Adveture.jpg";
-import Vietnam from "../../../public/asset/images/Vietnam.jpg";
-import dubai from "../../../public/asset/images/dubai.jpg";
-import malaysia from "../../../public/asset/images/Malaysia.jpg";
-import colombo from "../../../public/asset/images/colombo.jpg";
-import Paris from "../../../public/asset/images/Paris.jpg";
-import { StaticImageData } from "@/components/common/AppImage";
+import { useEffect, useMemo, useState } from "react";
 import TripCard from "../TripCard";
-import { useTheme } from "@/context/ThemeContext";
+import PageHero from "@/components/common/PageHero";
 import { useApi } from "@/hooks/useApi";
 import { API_CONFIG, API_ENDPOINTS } from "@/config/api";
-import { mockTrips as defaultMockTrips } from "@/data/trips";
+import { mockTrips as defaultMockTrips, Trip } from "@/data/trips";
+import { useCompare } from "@/context/CompareContext";
+import { getMergedPackages } from "@/lib/packageStore";
+import {
+  GitCompareArrows,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 
-export type Trip = {
-  slug: string;
-  title: string;
-  image: string | StaticImageData;
-  locationLabel: string;
-  duration: string;
-  location: string;
-  price: number;
-  unit: string;
-  buttonLabel: string;
-  partnerLogo?: string;
-  partnerText?: string;
-};
+export const mockTrips: Trip[] = defaultMockTrips;
 
-const defaultImage =
-  "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80";
+interface PackagesProps {
+  initialQuery?: string;
+  initialRegion?: string;
+  initialCategory?: string;
+}
 
-const mapApiTripToDisplay = (item: any, index: number): Trip => ({
-  slug: item.packageName
-    ? item.packageName.toString().toLowerCase().replace(/\s+/g, "-")
-    : item.slug || `package-${index}`,
-  title: item.packageName || item.title || "Tour Package",
-  image: item.imageUrl || defaultImage,
-  locationLabel: item.destination || item.locationLabel || "Unknown",
-  duration: item.duration || "N/A",
-  location: item.destination || item.location || "Unknown",
-  price: Number(item.price || item.dayNight?.[0]?.hotelPrice || 0) || 0,
-  unit: item.unit || "person",
-  buttonLabel: item.buttonLabel || "Book Now",
-});
+const regions = ["All", "Domestic", "International"] as const;
+const categories = [
+  "All",
+  "Honeymoon",
+  "Adventure",
+  "Family",
+  "Luxury",
+  "Beach",
+  "Cultural",
+] as const;
 
-export const mockTrips: Trip[] = [
-  {
-    image: baliImage,
-    slug: "Bali-adventure-package",
-    title: "Bali Adventure Package",
-    locationLabel: "Bali, Indonesia",
-    duration: "7 Days",
-    location: "Indonesia",
-    price: 29999,
-    unit: "person",
-    buttonLabel: "Book Now",
-  },
-  {
-    image: Vietnam,
-    slug: "Vietnam-Package",
-    title: "Vietnam Package",
-    locationLabel: "Vietnam",
-    duration: "5 Days",
-    location: "Hanoi",
-    price: 45999,
-    unit: "person",
-    buttonLabel: "Book Now",
-  },
-  {
-    image: dubai,
-    slug: "Dubai-Package",
-    title: "Dubai Package",
-    locationLabel: "Dubai, UAE",
-    duration: "3 Days",
-    location: "Dubai, UAE",
-    price: 38999,
-    unit: "couple",
-    buttonLabel: "Book Now",
-  },
-  {
-    image: malaysia,
-    slug: "Malaysia-Package",
-    title: "Malaysia Package",
-    locationLabel: "Malaysia",
-    duration: "3 Days",
-    location: "Langkawi",
-    price: 38999,
-    unit: "couple",
-    buttonLabel: "Book Now",
-  },
-  {
-    image: colombo,
-    slug: "Sri-lanka-Package",
-    title: "Sri Lanka Package",
-    locationLabel: "Colombo",
-    duration: "3 Days",
-    location: "colombo",
-    price: 38999,
-    unit: "couple",
-    buttonLabel: "Book Now",
-  },
-  {
-    image: Paris,
-    slug: "France-Package",
-    title: "France Package",
-    locationLabel: "France",
-    duration: "3 Days",
-    location: "Paris",
-    price: 38999,
-    unit: "couple",
-    buttonLabel: "Book Now",
-  },
-];
-
-const Packages = () => {
-  const { theme } = useTheme();
-  const { data, status, error, reload } = useApi<any[]>(API_ENDPOINTS.PACKAGES.GET_ALL, {
+const Packages = ({
+  initialQuery = "",
+  initialRegion = "All",
+  initialCategory = "All",
+}: PackagesProps) => {
+  const { data, status } = useApi<any[]>(API_ENDPOINTS.PACKAGES.GET_ALL, {
     baseUrl: API_CONFIG.PACKAGES_API_URL,
     skipAuth: true,
   });
-  const hasInvalidResponse = status === "success" && !Array.isArray(data);
 
-  const packages = useMemo<Trip[]>(() => {
-    if (status === "success" && Array.isArray(data) && data.length) {
-      return data.map(mapApiTripToDisplay);
-    }
+  const { compareList, setIsCompareOpen } = useCompare();
 
-    return defaultMockTrips;
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [regionFilter, setRegionFilter] = useState(initialRegion || "All");
+  const [categoryFilter, setCategoryFilter] = useState(initialCategory || "All");
+  const [maxBudget, setMaxBudget] = useState<number>(200000);
+  const [sortBy, setSortBy] = useState<
+    "recommended" | "price-asc" | "price-desc" | "rating" | "duration"
+  >("recommended");
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (initialRegion) setRegionFilter(initialRegion);
+  }, [initialRegion]);
+
+  useEffect(() => {
+    if (initialCategory) setCategoryFilter(initialCategory);
+  }, [initialCategory]);
+
+  const allPackages = useMemo<Trip[]>(() => {
+    return getMergedPackages(
+      status === "success" && Array.isArray(data) ? data : null,
+    );
   }, [data, status]);
 
-  const isUsingMock = status === "error" || hasInvalidResponse || (!data?.length && status !== "loading");
+  const filteredPackages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
 
-  // 🎨 THEME UI
-  const textColor = theme === "light" ? "text-black" : "text-white";
+    const list = allPackages.filter((trip) => {
+      const matchesQuery =
+        !q ||
+        trip.title.toLowerCase().includes(q) ||
+        trip.locationLabel.toLowerCase().includes(q) ||
+        trip.location.toLowerCase().includes(q) ||
+        (trip.shortDescription || "").toLowerCase().includes(q) ||
+        (trip.category || "").toLowerCase().includes(q);
 
-  const overlayStyle = theme === "light" ? "bg-white/40" : "bg-black/40";
+      const matchesRegion =
+        regionFilter === "All" || trip.region === regionFilter;
+
+      const matchesCategory =
+        categoryFilter === "All" || trip.category === categoryFilter;
+
+      const matchesBudget = trip.price <= maxBudget;
+
+      return matchesQuery && matchesRegion && matchesCategory && matchesBudget;
+    });
+
+    const sorted = [...list];
+    if (sortBy === "price-asc") sorted.sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") sorted.sort((a, b) => b.price - a.price);
+    if (sortBy === "rating")
+      sorted.sort((a, b) => (b.rating || 4.5) - (a.rating || 4.5));
+    if (sortBy === "duration")
+      sorted.sort((a, b) => (a.days || 5) - (b.days || 5));
+
+    return sorted;
+  }, [allPackages, searchQuery, regionFilter, categoryFilter, maxBudget, sortBy]);
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setRegionFilter("All");
+    setCategoryFilter("All");
+    setMaxBudget(200000);
+    setSortBy("recommended");
+  };
 
   return (
     <>
-      {/* Hero Section */}
-      <section>
-        <div className="absolute w-full h-[50vh] overflow-hidden top-20">
+      <PageHero
+        eyebrow="Curated Tour Packages"
+        title="Explore & Compare Holiday Packages"
+        subtitle="Filter by destination, travel style, or budget—and compare up to 3 packages side by side before booking."
+        backgroundImage="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1800&q=80"
+      />
 
-          {/* Background */}
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05')",
-            }}
-          />
+      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Search & Filter Toolbar */}
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 sm:p-6 shadow-sm mb-10 space-y-5">
+          {/* Top Row: Search + Budget + Sort */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div className="md:col-span-5 relative">
+              <Search
+                size={17}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search destination, package, or theme..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+              />
+            </div>
 
-          {/* Overlay */}
-          <div className={`absolute inset-0 ${overlayStyle}`} />
+            <div className="md:col-span-4 flex flex-col gap-1">
+              <div className="flex justify-between text-xs font-medium text-[var(--text-muted)]">
+                <span>Max Budget</span>
+                <span className="font-bold text-[var(--brand-primary)]">
+                  {maxBudget >= 200000
+                    ? "Any Budget"
+                    : `Up to ₹${maxBudget.toLocaleString()}`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={15000}
+                max={200000}
+                step={5000}
+                value={maxBudget}
+                onChange={(e) => setMaxBudget(Number(e.target.value))}
+                className="w-full accent-[var(--brand-primary)] cursor-pointer"
+              />
+            </div>
 
-          {/* Content */}
-          <div
-            className={`relative z-10 flex flex-col items-center justify-center h-full text-center px-4 ${textColor}`}
-          >
-            <h1 className="text-3xl md:text-5xl font-bold">
-              Explore Packages
-            </h1>
+            <div className="md:col-span-3 flex items-center gap-2">
+              <SlidersHorizontal size={16} className="text-[var(--text-muted)] shrink-0" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="w-full px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+              >
+                <option value="recommended">Sort: Recommended</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating">Highest Rated</option>
+                <option value="duration">Shortest Duration</option>
+              </select>
+            </div>
+          </div>
 
-            <p className="mt-4 text-lg md:text-xl max-w-2xl">
-              Search and compare flights from top airlines. Book the best deals
-              for domestic and international travel.
-            </p>
+          {/* Filter Pills Row */}
+          <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+                Region:
+              </span>
+              {regions.map((region) => (
+                <button
+                  key={region}
+                  type="button"
+                  onClick={() => setRegionFilter(region)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    regionFilter === region
+                      ? "bg-[var(--brand-primary)] text-white"
+                      : "bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--brand-soft)]"
+                  }`}
+                >
+                  {region}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+                Style:
+              </span>
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    categoryFilter === cat
+                      ? "bg-[var(--brand-primary)] text-white"
+                      : "bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--brand-soft)]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* Packages */}
-      <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-10 mt-150 mb-20">
-        {packages.map((trip, index) => (
-          <TripCard key={index} trip={trip} />
-        ))}
-      </div>
+        {/* Results Meta & Compare Trigger */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <p className="text-sm text-[var(--text-muted)]">
+            Showing{" "}
+            <span className="font-bold text-[var(--text-primary)]">
+              {filteredPackages.length}
+            </span>{" "}
+            curated {filteredPackages.length === 1 ? "package" : "packages"}
+          </p>
 
-      {isUsingMock && (
-        <div className="max-w-6xl mx-auto rounded-lg bg-yellow-50 border border-yellow-200 p-4 text-yellow-800">
-          Unable to reach the live packages API. Showing fallback mock packages instead.
-          {hasInvalidResponse ? " Error: Package API returned an invalid response." : ""}
-          {error ? ` Error: ${error}` : ""}
-          <button
-            type="button"
-            onClick={reload}
-            className="ml-3 font-semibold underline"
-          >
-            Retry
-          </button>
+          <div className="flex items-center gap-3">
+            {(searchQuery ||
+              regionFilter !== "All" ||
+              categoryFilter !== "All" ||
+              maxBudget < 200000) && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <RotateCcw size={13} />
+                <span>Reset Filters</span>
+              </button>
+            )}
+
+            {compareList.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsCompareOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[var(--brand-soft)] text-[var(--brand-primary)] border border-[var(--brand-primary)]/20 cursor-pointer"
+              >
+                <GitCompareArrows size={14} />
+                <span>Compare Selected ({compareList.length}/3)</span>
+              </button>
+            )}
+          </div>
         </div>
-      )}
 
-      <section></section>
+        {/* Packages Grid */}
+        {filteredPackages.length === 0 ? (
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-12 text-center">
+            <h3 className="text-xl font-bold text-[var(--text-primary)] mb-2">
+              No matching packages found
+            </h3>
+            <p className="text-sm text-[var(--text-muted)] mb-6">
+              Try clearing your filters or increasing your budget range to explore more options.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-6 py-2.5 rounded-full bg-[var(--brand-primary)] text-white text-sm font-semibold cursor-pointer"
+            >
+              Show All Packages
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 pb-12">
+            {filteredPackages.map((trip) => (
+              <TripCard key={trip.slug} trip={trip} />
+            ))}
+          </div>
+        )}
+      </section>
     </>
   );
 };

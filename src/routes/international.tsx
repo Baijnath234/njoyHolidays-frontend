@@ -9,9 +9,11 @@ export const Route = createFileRoute("/international")({
 
 function InternationalPage() {
   return (
-    <div>
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
       <NavBar />
-      <International />
+      <main className="flex-1">
+        <International />
+      </main>
       <Footer />
     </div>
   );

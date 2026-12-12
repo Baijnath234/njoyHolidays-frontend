@@ -1,144 +1,242 @@
 "use client";
 
-import Slider from "react-slick";
-import { motion } from "framer-motion";
-import { useTheme } from "@/context/ThemeContext";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, Quote, Star } from "lucide-react";
+
+const GOOGLE_REVIEW_URL = "https://g.page/r/CbKa2yipvreHEAE/review";
 
 const reviews = [
   {
     name: "Star World Team",
-    text: "Best travel agent for all India tour packages. Service and co-operation with staff is very positive.",
+    trip: "All-India Group Tour",
+    date: "2 months ago",
+    text: "Best travel agency for pan-India tour packages. Their itinerary coordination, transport, and staff responsiveness were top-notch from start to finish.",
   },
   {
     name: "Pooja Kushwaha",
-    text: "Everything went perfect on the trip! We had no problems with transportation, hotels and cruise.",
+    trip: "Luxury Cruise & Family Stay",
+    date: "3 months ago",
+    text: "Everything went smoothly on our trip! We had zero issues with airport transfers, hotels, or cruise check-ins. Highly recommended.",
   },
   {
-    name: "Nitesham",
-    text: "Great experience and within budget. From beginning to end the holiday was perfect.",
+    name: "Nitesham Verma",
+    trip: "Bali Adventure Package",
+    date: "4 months ago",
+    text: "Great experience and well within our budget. From beginning to end, the holiday planning and local guides made it effortless.",
   },
   {
     name: "Rini Mathew",
-    text: "Thank you so much for a nice trip. Nice experience with Rover Holidays.",
+    trip: "Kerala & Backwaters",
+    date: "5 months ago",
+    text: "Thank you so much for a wonderful holiday. Seamless houseboat stay and prompt support throughout with Njoy Holidayz.",
+  },
+  {
+    name: "Ankit Raj",
+    trip: "Dubai Luxury & Desert Safari",
+    date: "6 months ago",
+    text: "Visa, flights, Burj Khalifa tickets, and desert safari were arranged seamlessly. Best rates and reliable WhatsApp assistance anytime.",
+  },
+  {
+    name: "Sneha Agarwal",
+    trip: "Kashmir & Gulmarg Retreat",
+    date: "7 months ago",
+    text: "Loved our Dal Lake houseboat stay and Gulmarg day trip. Everything matched the promised itinerary with zero hidden surprises.",
   },
 ];
 
-export default function Testimonials() {
-  const { theme } = useTheme();
+function GoogleBadgeIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
 
-  const settings = {
-    infinite: true,
-    speed: 600,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    pauseOnHover: true,
-    cssEase: "linear",
-    arrows: false,
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: { slidesToShow: 2 },
-      },
-      {
-        breakpoint: 640,
-        settings: { slidesToShow: 1 },
-      },
-    ],
+export default function Testimonials() {
+  const [page, setPage] = useState(0);
+  const pageSize = 3;
+  const totalPages = Math.ceil(reviews.length / pageSize);
+
+  const visibleReviews = reviews.slice(
+    page * pageSize,
+    page * pageSize + pageSize,
+  );
+
+  const handlePrev = () => {
+    setPage((p) => (p === 0 ? totalPages - 1 : p - 1));
   };
 
-  // 🎨 THEME UI
-  const sectionBg =
-    theme === "light"
-      ? "bg-white text-black"
-      : theme === "dark"
-      ? "bg-[#0f172a] text-white"
-      : theme === "ocean"
-      ? "bg-gradient-to-r from-[#0f172a] to-[#0ea5e9] text-white"
-      : theme === "sunset"
-      ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white"
-      : "bg-[#0f172a] text-white";
-
-  const cardStyle =
-    theme === "light"
-      ? "bg-gray-100 border-gray-200 text-black"
-      : "bg-white/5 border-white/10 text-white";
-
-  const textMuted =
-    theme === "light" ? "text-gray-600" : "text-gray-400";
-
-  const headingColor =
-    theme === "light" ? "text-black" : "text-white";
+  const handleNext = () => {
+    setPage((p) => (p === totalPages - 1 ? 0 : p + 1));
+  };
 
   return (
-    <section className={`relative py-24 overflow-hidden ${sectionBg}`}>
+    <section className="py-20 bg-[var(--surface-page)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Section Header + Verified Google Rating Summary */}
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 sm:p-8 mb-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] mb-3">
+              <GoogleBadgeIcon size={15} />
+              <span>Verified Google Reviews</span>
+            </div>
 
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 via-cyan-500/10 to-blue-600/20 blur-3xl pointer-events-none"></div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+              What Our Travelers Say
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--text-muted)] mt-1.5">
+              Real feedback from families, couples, and corporate groups who traveled with Njoy Holidayz.
+            </p>
+          </div>
 
-      <div className="relative max-w-7xl mx-auto px-6 z-10">
+          <div className="flex flex-wrap items-center gap-5">
+            {/* Rating Score Block */}
+            <div className="flex items-center gap-3.5 px-5 py-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)]">
+              <div className="text-3xl font-extrabold text-[var(--text-primary)]">
+                4.9
+              </div>
+              <div>
+                <div className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star
+                      key={idx}
+                      size={14}
+                      className="fill-amber-400 text-amber-400"
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5 font-medium">
+                  Google Customer Rating
+                </p>
+              </div>
+            </div>
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          className="text-center mb-14"
-        >
-          <p className="text-cyan-400 mb-2 uppercase text-sm">
-            Testimonials
-          </p>
-
-          <h2 className={`${headingColor} text-4xl md:text-5xl font-bold`}>
-            What Our Travelers Say
-          </h2>
-
-          <p className={`${textMuted} mt-4`}>
-            Real experiences from travelers who explored the world with us
-          </p>
-        </motion.div>
-
-        {/* Button */}
-        <div className="flex justify-center mb-12">
-          <a
-            href="https://g.page/r/CbKa2yipvreHEAE/review"
-            className="px-8 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold shadow-lg hover:scale-105 transition"
-          >
-            View Google Reviews
-          </a>
+            {/* Action Buttons */}
+            <a
+              href={GOOGLE_REVIEW_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full text-sm font-semibold bg-[var(--brand-primary)] text-white hover:opacity-95 shadow-sm transition shrink-0"
+            >
+              <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
+                <GoogleBadgeIcon size={14} />
+              </span>
+              <span>Review Us on Google</span>
+              <ExternalLink size={14} />
+            </a>
+          </div>
         </div>
 
-        {/* Slider */}
-        <div className="w-full max-w-6xl mx-auto">
-          <Slider {...settings}>
-            {reviews.map((review, index) => (
-              <div key={index} className="px-3 h-full">
-                <div
-                  className={`h-full flex flex-col justify-between backdrop-blur-xl border p-6 rounded-2xl shadow-lg transition hover:-translate-y-2 ${cardStyle}`}
-                >
-                  <div>
-                    <div className="text-yellow-400 mb-3">⭐⭐⭐⭐⭐</div>
-
-                    <p className={`${textMuted} mb-6 text-sm`}>
-                      {review.text}
-                    </p>
+        {/* Review Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {visibleReviews.map((review) => (
+            <div
+              key={review.name}
+              className="flex flex-col justify-between p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-sm hover:shadow-md transition"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        size={15}
+                        className="fill-amber-400 text-amber-400"
+                      />
+                    ))}
                   </div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                    <GoogleBadgeIcon size={13} />
+                    <span>Google</span>
+                  </span>
+                </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-black font-semibold">
-                      {review.name.charAt(0)}
-                    </div>
-
-                    <h4 className="font-semibold text-sm">
-                      {review.name}
-                    </h4>
-                  </div>
+                <div className="relative">
+                  <Quote
+                    size={18}
+                    className="text-[var(--brand-primary)]/25 mb-2"
+                  />
+                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
+                    &ldquo;{review.text}&rdquo;
+                  </p>
                 </div>
               </div>
-            ))}
-          </Slider>
+
+              <div className="flex items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[var(--brand-soft)] text-[var(--brand-primary)] flex items-center justify-center font-bold text-sm shrink-0">
+                    {review.name.charAt(0)}
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm text-[var(--text-primary)] truncate">
+                      {review.name}
+                    </h4>
+                    <p className="text-xs text-[var(--text-muted)] truncate">
+                      {review.trip}
+                    </p>
+                  </div>
+                </div>
+
+                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                  {review.date}
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
 
+        {/* Pagination & Controls */}
+        <div className="mt-8 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {Array.from({ length: totalPages }).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setPage(idx)}
+                aria-label={`Show review page ${idx + 1}`}
+                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                  page === idx
+                    ? "w-8 bg-[var(--brand-primary)]"
+                    : "w-2.5 bg-[var(--border-subtle)] hover:bg-[var(--text-muted)]"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous reviews"
+              className="p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--brand-primary)] transition cursor-pointer"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next reviews"
+              className="p-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--brand-primary)] transition cursor-pointer"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

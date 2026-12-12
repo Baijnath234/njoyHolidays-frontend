@@ -1,4 +1,5 @@
-// Search data for travel and tour content
+import { mockTrips } from "@/data/trips";
+
 export interface SearchResult {
   id: string;
   title: string;
@@ -6,198 +7,138 @@ export interface SearchResult {
   category: "destination" | "service" | "page" | "package";
   href: string;
   keywords: string[];
+  price?: number;
+  duration?: string;
 }
 
+const packageResults: SearchResult[] = mockTrips
+  .filter((t) => t.slug !== "bali-adventure-1")
+  .map((trip) => ({
+    id: `pkg-${trip.slug}`,
+    title: trip.title,
+    description: `${trip.locationLabel} • ${trip.duration} • Starting at ₹${trip.price.toLocaleString()}/${trip.unit}`,
+    category: "package" as const,
+    href: `/product/${trip.slug}`,
+    keywords: [
+      trip.title.toLowerCase(),
+      trip.locationLabel.toLowerCase(),
+      trip.location.toLowerCase(),
+      (trip.category || "").toLowerCase(),
+      (trip.region || "").toLowerCase(),
+    ].filter(Boolean),
+    price: trip.price,
+    duration: trip.duration,
+  }));
+
 export const searchDatabase: SearchResult[] = [
-  // Pages
-  {
-    id: "home",
-    title: "Home",
-    description: "Welcome to NjoyHolidayz - Discover unforgettable travel experiences",
-    category: "page",
-    href: "/",
-    keywords: ["home", "welcome", "start"],
-  },
-  {
-    id: "about",
-    title: "About Us",
-    description: "Learn about NjoyHolidayz and our travel expertise",
-    category: "page",
-    href: "/about",
-    keywords: ["about", "company", "team", "mission"],
-  },
+  ...packageResults,
   {
     id: "packages",
-    title: "Tour Packages",
-    description: "Browse our curated holiday packages and deals",
+    title: "All Tour Packages",
+    description: "Browse and compare domestic & international holiday packages",
     category: "page",
     href: "/packages",
-    keywords: ["packages", "tours", "holidays", "deals"],
+    keywords: ["packages", "tours", "holidays", "deals", "compare"],
   },
-  {
-    id: "booking",
-    title: "Bookings",
-    description: "Manage and view your travel bookings",
-    category: "page",
-    href: "/booking",
-    keywords: ["booking", "reservations", "my bookings"],
-  },
-  {
-    id: "contact",
-    title: "Contact Us",
-    description: "Get in touch with our travel experts",
-    category: "page",
-    href: "/contact",
-    keywords: ["contact", "support", "help", "call"],
-  },
-  {
-    id: "services",
-    title: "Services",
-    description: "Explore our comprehensive travel services",
-    category: "page",
-    href: "/services",
-    keywords: ["services", "offerings", "what we do"],
-  },
-
-  // Services
-  {
-    id: "visa",
-    title: "Visa Consultancy",
-    description: "Expert visa assistance and consultancy services",
-    category: "service",
-    href: "/visa",
-    keywords: ["visa", "consultancy", "passport", "tourist visa", "business visa", "student visa"],
-  },
-  {
-    id: "flights",
-    title: "Flight Booking",
-    description: "Book flights to destinations worldwide",
-    category: "service",
-    href: "/flight",
-    keywords: ["flights", "airlines", "tickets", "airfare"],
-  },
-  {
-    id: "hotels",
-    title: "Hotels & Accommodation",
-    description: "Find and book hotels and accommodations",
-    category: "service",
-    href: "/hotels",
-    keywords: ["hotels", "accommodation", "lodging", "stay", "rooms"],
-  },
-
-  // Destinations
   {
     id: "domestic",
-    title: "Domestic Tours",
-    description: "Explore beautiful domestic travel destinations",
+    title: "Domestic India Tours",
+    description: "Explore Kashmir, Kerala, Goa, Ladakh, Rajasthan and all Indian states & UTs",
     category: "destination",
     href: "/domestic",
-    keywords: ["domestic", "india", "local", "domestic tours"],
+    keywords: ["domestic", "india", "kashmir", "goa", "kerala", "ladakh", "rajasthan"],
   },
   {
     id: "international",
     title: "International Tours",
-    description: "Travel to amazing international destinations",
+    description: "Explore Bali, Dubai, Maldives, Singapore, Thailand, Vietnam & Europe",
     category: "destination",
     href: "/international",
-    keywords: ["international", "abroad", "overseas", "world"],
+    keywords: ["international", "abroad", "overseas", "world", "europe", "asia"],
   },
-  {
-    id: "maldives",
-    title: "Maldives Trip",
-    description: "Experience paradise in the Maldives",
-    category: "destination",
-    href: "/product/bali-adventure-1",
-    keywords: ["maldives", "beach", "tropical", "island"],
-  },
-  {
-    id: "dubai",
-    title: "Dubai Package",
-    description: "Explore the luxury and adventure of Dubai",
-    category: "destination",
-    href: "/product/bali-adventure-2",
-    keywords: ["dubai", "uae", "shopping", "desert"],
-  },
-  {
-    id: "bali",
-    title: "Bali Adventure",
-    description: "Discover the beauty of Bali, Indonesia",
-    category: "destination",
-    href: "/domestic",
-    keywords: ["bali", "indonesia", "temple", "beach"],
-  },
-  {
-    id: "singapore",
-    title: "Singapore Trip",
-    description: "Experience modern and traditional Singapore",
-    category: "destination",
-    href: "/international",
-    keywords: ["singapore", "city", "modern", "marina"],
-  },
-  {
-    id: "thailand",
-    title: "Thailand Tour",
-    description: "Explore temples, beaches, and culture in Thailand",
-    category: "destination",
-    href: "/international",
-    keywords: ["thailand", "bangkok", "phuket", "temples"],
-  },
-  {
-    id: "goa",
-    title: "Goa Vacation",
-    description: "Relax and party in beautiful Goa",
-    category: "destination",
-    href: "/domestic",
-    keywords: ["goa", "beach", "party", "vacation", "coconut"],
-  },
-
-  // Travel Types
   {
     id: "vacations",
-    title: "Vacations",
-    description: "Plan your perfect vacation getaway",
+    title: "Seasonal Vacations",
+    description: "Summer getaways, winter snow retreats, and curated travel styles",
     category: "page",
     href: "/vacations",
-    keywords: ["vacation", "getaway", "relax", "holidays"],
+    keywords: ["vacation", "summer", "winter", "getaway", "honeymoon", "family"],
   },
   {
-    id: "honeymoon",
-    title: "Honeymoon Packages",
-    description: "Romantic honeymoon destinations and packages",
+    id: "flights",
+    title: "Flight Booking & Fare Deals",
+    description: "Search domestic and international flights with 24/7 booking support",
+    category: "service",
+    href: "/flight",
+    keywords: ["flights", "airlines", "tickets", "airfare", "indigo", "emirates"],
+  },
+  {
+    id: "hotels",
+    title: "Hotels & Resorts",
+    description: "Compare luxury resorts, boutique stays, and heritage hotels worldwide",
+    category: "service",
+    href: "/hotels",
+    keywords: ["hotels", "accommodation", "resorts", "stay", "rooms", "atlantis"],
+  },
+  {
+    id: "visa",
+    title: "Visa Consultancy Services",
+    description: "Check visa processing timelines, fees, documents & request assistance",
+    category: "service",
+    href: "/visa",
+    keywords: ["visa", "consultancy", "passport", "tourist visa", "business visa", "schengen"],
+  },
+  {
+    id: "services",
+    title: "All Travel Services",
+    description: "End-to-end travel planning: tours, flights, hotels, and visas",
     category: "page",
-    href: "/packages",
-    keywords: ["honeymoon", "romantic", "couples", "newlyweds"],
+    href: "/services",
+    keywords: ["services", "offerings", "support", "travel agent"],
+  },
+  {
+    id: "booking",
+    title: "Your Trip Cart & Booking",
+    description: "Review selected packages and finalize your travel reservation",
+    category: "page",
+    href: "/booking",
+    keywords: ["booking", "cart", "checkout", "reservations"],
+  },
+  {
+    id: "about",
+    title: "About Njoy Holidayz",
+    description: "Meet our founder and discover our mission in curated travel",
+    category: "page",
+    href: "/about",
+    keywords: ["about", "company", "founder", "mission", "ranchi"],
+  },
+  {
+    id: "contact",
+    title: "Contact & Travel Desk",
+    description: "Get custom quotes, call +91 9334222448, or chat on WhatsApp",
+    category: "page",
+    href: "/contact",
+    keywords: ["contact", "support", "help", "call", "whatsapp", "quote"],
   },
 ];
 
-// Search function
 export function searchContent(query: string): SearchResult[] {
   if (!query.trim()) return [];
 
   const lowerQuery = query.toLowerCase().trim();
+  const terms = lowerQuery.split(/\s+/).filter(Boolean);
 
   return searchDatabase
     .map((item) => {
       let score = 0;
 
-      // Title match (highest priority)
-      if (item.title.toLowerCase().includes(lowerQuery)) {
-        score += 10;
-      }
+      if (item.title.toLowerCase().includes(lowerQuery)) score += 12;
+      if (item.description.toLowerCase().includes(lowerQuery)) score += 6;
+      if (item.keywords.some((kw) => kw.includes(lowerQuery))) score += 9;
 
-      // Description match
-      if (item.description.toLowerCase().includes(lowerQuery)) {
-        score += 5;
-      }
-
-      // Keywords match
-      if (item.keywords.some((kw) => kw.includes(lowerQuery))) {
-        score += 8;
-      }
-
-      // Partial keyword match
-      if (item.keywords.some((kw) => lowerQuery.includes(kw) || kw.includes(lowerQuery))) {
-        score += 3;
+      for (const term of terms) {
+        if (item.title.toLowerCase().includes(term)) score += 4;
+        if (item.keywords.some((kw) => kw.includes(term))) score += 3;
       }
 
       return { ...item, score };

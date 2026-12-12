@@ -62,14 +62,26 @@ export const API_ENDPOINTS = {
     GET_ALL: "/api/packages/getAllTourPackage",
     GET_ONE: "/api/packages/:id",
     CREATE: "/api/packages/tourPackage",
+    UPDATE: "/api/packages/:id",
+    DELETE: "/api/packages/:id",
   },
 
   // Users endpoints
   USERS: {
     GET_ALL: "/api/users",
     GET_ONE: "/api/users/:id",
+    CREATE: "/api/users",
     UPDATE: "/api/users/:id",
     DELETE: "/api/users/:id",
+  },
+
+  // Employee ERP (Attendance & Working Reports)
+  ERP: {
+    ATTENDANCE: "/api/erp/attendance",
+    ATTENDANCE_DELETE: "/api/erp/attendance/:id",
+    REPORTS: "/api/erp/reports",
+    REPORT_REVIEW: "/api/erp/reports/:id/review",
+    REPORT_DELETE: "/api/erp/reports/:id",
   },
 };
 

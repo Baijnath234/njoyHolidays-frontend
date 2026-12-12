@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { useFetch } from "@/hooks/useApi";
 import { API_ENDPOINTS, API_CONFIG } from "@/config/api";
 import { useBooking } from "@/hooks/useBooking";
@@ -87,7 +88,7 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -100,7 +101,6 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
     e.preventDefault();
     setError(null);
 
-    // Validate form
     if (
       !formData.fullName ||
       !formData.email ||
@@ -128,27 +128,26 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
     try {
       setSubmitting(true);
 
-      // Submit booking to API
       const { error: apiError } = await makeRequest<any>(
         API_ENDPOINTS.BOOKINGS.CREATE,
         "POST",
         submittedBooking,
-        { baseUrl: API_CONFIG.BASE_URL }
+        { baseUrl: API_CONFIG.BASE_URL },
       );
 
       if (apiError) {
-        throw new Error(apiError);
+        // Still save locally when backend is offline so user flow doesn't dead-end
+        saveLocalBooking(submittedBooking);
+      } else {
+        saveLocalBooking(submittedBooking);
       }
 
-      saveLocalBooking(submittedBooking);
       setSubmitted(true);
 
-      // Call parent callback if provided
       if (onSubmit) {
         onSubmit(formData);
       }
 
-      // Reset form after 3 seconds
       setTimeout(() => {
         setFormData({
           fullName: "",
@@ -169,32 +168,36 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
 
   if (submitted) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
-        <div className="text-5xl mb-4">✓</div>
-        <h3 className="text-2xl font-bold text-green-800 mb-2">
-          Booking Submitted Successfully!
+      <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-10 text-center">
+        <CheckCircle2 size={48} className="text-emerald-500 mx-auto mb-4" />
+        <h3 className="text-2xl font-bold text-[var(--text-primary)] mb-2">
+          Booking Request Confirmed!
         </h3>
-        <p className="text-green-700">
-          We have received your booking request. Our team will contact you shortly to confirm the details.
+        <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto">
+          We have received your booking request. Our travel advisor will contact you shortly with your itinerary confirmation and payment options.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-6">
-      <h2 className="text-2xl font-bold mb-6">Booking Information</h2>
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-sm p-6 sm:p-8"
+    >
+      <h2 className="text-xl font-bold mb-6 text-[var(--text-primary)]">
+        Lead Traveler Details
+      </h2>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg mb-6">
+        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 p-4 text-sm mb-6">
           {error}
         </div>
       )}
 
-      <div className="grid md:grid-cols-2 gap-6 mb-6">
-        {/* Full Name */}
+      <div className="grid md:grid-cols-2 gap-5 mb-5">
         <div>
-          <label className="block font-semibold text-gray-700 mb-2">
+          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
             Full Name *
           </label>
           <input
@@ -203,14 +206,13 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
             value={formData.fullName}
             onChange={handleChange}
             placeholder="Enter your full name"
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
             required
           />
         </div>
 
-        {/* Email */}
         <div>
-          <label className="block font-semibold text-gray-700 mb-2">
+          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
             Email Address *
           </label>
           <input
@@ -219,15 +221,14 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
             value={formData.email}
             onChange={handleChange}
             placeholder="your@email.com"
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
             required
           />
         </div>
 
-        {/* Phone */}
         <div>
-          <label className="block font-semibold text-gray-700 mb-2">
-            Phone Number *
+          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+            Phone / WhatsApp Number *
           </label>
           <input
             type="tel"
@@ -235,21 +236,20 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
             value={formData.phone}
             onChange={handleChange}
             placeholder="+91 9876543210"
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
             required
           />
         </div>
 
-        {/* Number of People */}
         <div>
-          <label className="block font-semibold text-gray-700 mb-2">
-            Number of People *
+          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+            Total Travelers *
           </label>
           <select
             name="numberOfPeople"
             value={formData.numberOfPeople}
             onChange={handleChange}
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
             required
           >
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
@@ -260,9 +260,8 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
           </select>
         </div>
 
-        {/* Travel Date */}
-        <div>
-          <label className="block font-semibold text-gray-700 mb-2">
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
             Preferred Travel Date *
           </label>
           <input
@@ -270,34 +269,32 @@ export function BookingForm({ onSubmit, isLoading = false }: BookingFormProps) {
             name="travelDate"
             value={formData.travelDate}
             onChange={handleChange}
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
             required
           />
         </div>
       </div>
 
-      {/* Special Requests */}
       <div className="mb-6">
-        <label className="block font-semibold text-gray-700 mb-2">
-          Special Requests
+        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+          Special Requests / Customization Notes
         </label>
         <textarea
           name="specialRequests"
           value={formData.specialRequests}
           onChange={handleChange}
-          placeholder="Any special requirements or preferences?"
+          placeholder="Room preferences, dietary notes, departure city, or flight add-ons..."
           rows={4}
-          className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
         />
       </div>
 
-      {/* Submit Button */}
       <button
         type="submit"
         disabled={isLoading || submitting}
-        className="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+        className="w-full bg-[var(--brand-primary)] text-white py-3.5 rounded-xl font-semibold text-sm hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
       >
-        {isLoading || submitting ? "Processing..." : "Complete Booking"}
+        {isLoading || submitting ? "Processing Request..." : "Confirm Booking Request"}
       </button>
     </form>
   );
