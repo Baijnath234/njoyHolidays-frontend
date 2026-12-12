@@ -1,7 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
 import { API_CONFIG, API_ENDPOINTS, getFullUrl } from "@/config/api";
+import { useTheme } from "@/context/ThemeContext";
+import Image from "@/components/common/AppImage";
+import LogoImg from "../../public/asset/images/NjoyHolidays_logo.png";
+import NavBar from "@/components/Layout/nabar";
+import Footer from "@/components/Layout/Footer";
 
 type ResetPasswordSearch = {
   token?: string;
@@ -17,97 +22,150 @@ export const Route = createFileRoute("/reset-password")({
 function ResetPasswordForm() {
   const { token } = Route.useSearch();
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const isLightTheme = theme === "light" || theme === "sunset";
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
 
     if (!password || !confirmPassword) {
-      alert("Please fill all fields");
+      setErrorMsg("Please fill in both password fields.");
       return;
     }
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      setErrorMsg("Passwords do not match.");
       return;
     }
 
     setLoading(true);
-
     try {
       const res = await fetch(
         getFullUrl(API_ENDPOINTS.AUTH.RESET_PASSWORD, API_CONFIG.BASE_URL),
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            token,
-            newPassword: password,
-          }),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, newPassword: password }),
         },
       );
 
       const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Password reset failed");
 
-      if (!res.ok) {
-        throw new Error(data.message || "Reset failed");
-      }
-
-      alert("Password reset successful");
-      navigate({ to: "/signUp" });
+      setSuccessMsg("Password updated! Redirecting to Sign In...");
+      setTimeout(() => navigate({ to: "/signIn" }), 1200);
     } catch (error) {
-      if (error instanceof Error) {
-        alert(error.message);
-      }
+      setErrorMsg(
+        error instanceof Error ? error.message : "Password reset failed",
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  const inputClass =
+    "w-full pl-11 pr-4 py-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]";
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center bg-[#0f172a] overflow-hidden text-white">
-      <div className="absolute -top-40 -left-40 w-[420px] h-[420px] bg-cyan-500/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute -bottom-40 -right-40 w-[420px] h-[420px] bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
+    <div className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
+      <NavBar />
 
-      <motion.div
-        initial={{ opacity: 0, y: 60 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        className="bg-white/10 backdrop-blur-xl border border-white/20 p-10 rounded-2xl shadow-2xl w-[400px]"
-      >
-        <h1 className="text-3xl font-bold text-center mb-6">Reset Password</h1>
+      <main className="flex-1 flex items-center justify-center px-4 pt-28 pb-16">
+        <div className="w-full max-w-md rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-8 shadow-xl">
+          <div className="flex justify-center mb-5">
+            <div className="relative w-40 h-11">
+              <Image
+                src={LogoImg}
+                alt="Njoy Holidayz"
+                fill
+                className={`object-contain ${
+                  isLightTheme
+                    ? "invert hue-rotate-180 contrast-125 brightness-95"
+                    : ""
+                }`}
+              />
+            </div>
+          </div>
 
-        <form onSubmit={handleReset} className="space-y-4">
-          <input
-            type="password"
-            placeholder="New Password"
-            className="w-full p-4 rounded-lg bg-white/10 border border-white/20"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-extrabold">Reset Password</h1>
+            <p className="text-sm text-[var(--text-muted)] mt-1">
+              Choose a new password for your Njoy Holidayz account.
+            </p>
+          </div>
 
-          <input
-            type="password"
-            placeholder="Confirm Password"
-            className="w-full p-4 rounded-lg bg-white/10 border border-white/20"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
+          {successMsg && (
+            <div className="mb-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+              <CheckCircle2 size={16} className="shrink-0" />
+              <span>{successMsg}</span>
+            </div>
+          )}
 
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black py-3 rounded-lg font-semibold"
-          >
-            {loading ? "Updating..." : "Reset Password"}
-          </motion.button>
-        </form>
-      </motion.div>
-    </section>
+          {errorMsg && (
+            <div className="mb-4 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs">
+              {errorMsg}
+            </div>
+          )}
+
+          <form onSubmit={handleReset} className="space-y-4">
+            <div className="relative">
+              <Lock
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
+              <input
+                type="password"
+                placeholder="New Password"
+                className={inputClass}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="relative">
+              <Lock
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
+              <input
+                type="password"
+                placeholder="Confirm Password"
+                className={inputClass}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-[var(--brand-primary)] text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? "Updating..." : "Update Password"}
+            </button>
+          </form>
+
+          <div className="text-center mt-6 pt-5 border-t border-[var(--border-subtle)]">
+            <Link
+              to="/signIn"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Sign In</span>
+            </Link>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
   );
 }

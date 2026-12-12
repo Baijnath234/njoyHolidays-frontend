@@ -25,6 +25,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignInRouteImport } from './routes/signIn'
 import { Route as SignUpRouteImport } from './routes/signUp'
 import { Route as VacationsRouteImport } from './routes/vacations'
 import { Route as VisaRouteImport } from './routes/visa'
@@ -118,6 +119,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/signIn',
+  path: '/signIn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignUpRoute = SignUpRouteImport.update({
   id: '/signUp',
   path: '/signUp',
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/signIn': typeof SignInRoute
   '/signUp': typeof SignUpRoute
   '/vacations': typeof VacationsRoute
   '/visa': typeof VisaRoute
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/signIn': typeof SignInRoute
   '/signUp': typeof SignUpRoute
   '/vacations': typeof VacationsRoute
   '/visa': typeof VisaRoute
@@ -256,6 +264,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/signIn': typeof SignInRoute
   '/signUp': typeof SignUpRoute
   '/vacations': typeof VacationsRoute
   '/visa': typeof VisaRoute
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/services'
     | '/settings'
+    | '/signIn'
     | '/signUp'
     | '/vacations'
     | '/visa'
@@ -317,6 +327,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/services'
     | '/settings'
+    | '/signIn'
     | '/signUp'
     | '/vacations'
     | '/visa'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/services'
     | '/settings'
+    | '/signIn'
     | '/signUp'
     | '/vacations'
     | '/visa'
@@ -378,6 +390,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   ServicesRoute: typeof ServicesRoute
   SettingsRoute: typeof SettingsRoute
+  SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   VacationsRoute: typeof VacationsRoute
   VisaRoute: typeof VisaRoute
@@ -496,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signIn': {
+      id: '/signIn'
+      path: '/signIn'
+      fullPath: '/signIn'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signUp': {
@@ -626,6 +646,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   ServicesRoute: ServicesRoute,
   SettingsRoute: SettingsRoute,
+  SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   VacationsRoute: VacationsRoute,
   VisaRoute: VisaRoute,

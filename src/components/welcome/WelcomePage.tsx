@@ -10,6 +10,7 @@ import {
   Hotel,
   MapPin,
   Plane,
+  RotateCcw,
   Search,
   ShieldCheck,
   Sparkles,
@@ -28,7 +29,11 @@ const trendingDestinations = [
   { label: "Ladakh", q: "Ladakh" },
 ];
 
-export default function WelcomePage() {
+export default function WelcomePage({
+  onReplayIntro,
+}: {
+  onReplayIntro?: () => void;
+}) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<HeroTab>("packages");
   const [packageQuery, setPackageQuery] = useState("");
@@ -323,6 +328,19 @@ export default function WelcomePage() {
               </span>
             </div>
           </motion.div>
+
+          {onReplayIntro && (
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-sky-100 border border-white/15 backdrop-blur-md transition cursor-pointer"
+              >
+                <RotateCcw size={12} />
+                <span>Replay Welcome Animation</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

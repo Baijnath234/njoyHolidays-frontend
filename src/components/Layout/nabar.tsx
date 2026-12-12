@@ -174,7 +174,7 @@ export default function NavBar() {
           </Link>
 
           <Link
-            to="/signUp"
+            to="/signIn"
             className="hidden xl:inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition"
           >
             Sign In
@@ -233,17 +233,23 @@ export default function NavBar() {
 
           <div className="pt-3 mt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
             <Link
-              to="/signUp"
+              to="/signIn"
               className="flex-1 text-center py-2.5 rounded-xl text-sm font-semibold bg-[var(--brand-primary)] text-white"
             >
-              Sign In / Register
+              Sign In
+            </Link>
+            <Link
+              to="/signUp"
+              className="flex-1 text-center py-2.5 rounded-xl text-sm font-semibold border border-[var(--border-subtle)]"
+            >
+              Sign Up
             </Link>
             <Link
               to="/settings"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-[var(--border-subtle)]"
+              aria-label="Theme Settings"
+              className="inline-flex items-center justify-center p-2.5 rounded-xl text-sm font-medium border border-[var(--border-subtle)]"
             >
               <Settings size={16} />
-              <span>Theme</span>
             </Link>
           </div>
         </div>
